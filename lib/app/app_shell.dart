@@ -104,15 +104,15 @@ class _HomeState extends State<Home> {
 class Month extends StatelessWidget {
  const Month({super.key});
  @override Widget build(BuildContext c)=>Pg('جدول مواقيت الشهر','عرض الشهر • المواقيت الستة',Icons.calendar_month,[
-  const CardX(Text('الشهر الحالي • اختيار الشهر')),
+  const CardX(Text('الشهر الحالي • مواقيت الأيام الستة')),
   SingleChildScrollView(scrollDirection:Axis.horizontal,child:DataTable(
    columns:const ['اليوم','فجر','شروق','ظهر','عصر','مغرب','عشاء'].map((x)=>DataColumn(label:Text(x,style:const TextStyle(color:T.gold,fontSize:11)))).toList(),
-   rows:List.generate(30,(i)=>DataRow(cells:[
+   rows:List.generate(DateTime.now().month==2?28:DateTime(DateTime.now().year,DateTime.now().month+1,0).day,(i)=>DataRow(cells:[
     DataCell(Text('${i+1}',style:const TextStyle(fontSize:11,color:T.dark))),
     ...((timetable?.forMonthDay(DateTime.now().month,i+1)?.prayerTimes)??['--:--','--:--','--:--','--:--','--:--','--:--']).map((x)=>DataCell(Text(x,style:const TextStyle(fontSize:11,color:T.dark))))
    ]))
   )),
-  const CardX(Text('الأوقات مأخوذة من جدول البيانات المحلي المضمّن، بصيغة 24 ساعة.',style:TextStyle(color:T.muted)))
+  const CardX(Text('الجدول المحلي الأصلي • الوقت بصيغة 24 ساعة',style:TextStyle(color:T.muted)))
  ]);
 }
 class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}
