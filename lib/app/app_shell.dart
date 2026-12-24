@@ -1,4 +1,7 @@
+import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import '../data/local_prayer_timetable.dart';
 class AppShell extends StatefulWidget{const AppShell({super.key});@override State<AppShell> createState()=>_AppState();}
 class _AppState extends State<AppShell>{int tab=0;final p=const [Home(),Month(),Azkar(),Qibla(),Settings()];@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:T.bg,body:SafeArea(child:IndexedStack(index:tab,children:p)),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),backgroundColor:T.card,destinations:const [NavigationDestination(icon:Icon(Icons.home),label:'الرئيسية'),NavigationDestination(icon:Icon(Icons.calendar_month),label:'الشهر'),NavigationDestination(icon:Icon(Icons.auto_awesome),label:'الأذكار'),NavigationDestination(icon:Icon(Icons.explore),label:'القبلة'),NavigationDestination(icon:Icon(Icons.settings),label:'الإعدادات')])));}
 class T{static const bg=Color(0xFFF5EDD8),card=Colors.white,dark=Color(0xFF3B2D1A),gold=Color(0xFF8A6A2F),muted=Color(0x993B2D1A),green=Color(0xFF4CAF50);}
@@ -14,6 +17,14 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   DateTime now = DateTime.now();
+  LocalPrayerTimetable? timetable;
+  Timer? clockTimer;
+  @override void initState(){super.initState(); LocalPrayerTimetable.load().then((v){if(mounted)setState(()=>timetable=v);}); clockTimer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});}
+  @override void dispose(){clockTimer?.cancel();super.dispose();}
+  List<String> get currentTimes=>timetable?.forMonthDay(now.month,now.day)?.prayerTimes??prayerTimes;
+  int get nextPrayer {for(var i=0;i<currentTimes.length;i++){final p=currentTimes[i].split(':');final d=DateTime(now.year,now.month,now.day,int.parse(p[0]),int.parse(p[1]));if(d.isAfter(now))return i;}return 0;}
+  Duration get nextDuration {final p=currentTimes[nextPrayer].split(':');var d=DateTime(now.year,now.month,now.day,int.parse(p[0]),int.parse(p[1]));if(!d.isAfter(now))d=d.add(const Duration(days:1));return d.difference(now);}
+  String get countdown=> '\${nextDuration.inHours.toString().padLeft(2,'0')}:\${(nextDuration.inMinutes%60).toString().padLeft(2,'0')}:\${(nextDuration.inSeconds%60).toString().padLeft(2,'0')}';
   @override
   void initState() {
     super.initState();
@@ -47,15 +58,15 @@ class _HomeState extends State<Home> {
               style: const TextStyle(color: T.muted, fontSize: 16)),
           Text(time, textAlign: TextAlign.center,
               style: const TextStyle(color: T.dark, fontSize: 48, fontWeight: FontWeight.bold)),
-          const Text('الوقت المتبقي لـ المغرب:', textAlign: TextAlign.center,
+          Text('الوقت المتبقي لـ ${prayerNames[nextPrayer]}:', textAlign: TextAlign.center,
               style: TextStyle(color: T.muted, fontSize: 13)),
-          const Text('00:42:18', textAlign: TextAlign.center,
+          Text(countdown, textDirection: TextDirection.ltr, textAlign: TextAlign.center,
               style: TextStyle(color: T.gold, fontSize: 60, fontWeight: FontWeight.w900)),
           const SizedBox(height: 25),
           ...List.generate(prayerNames.length, (i) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Material(
-              color: i == 4 ? T.gold : T.card.withValues(alpha: .85),
+              color: i == nextPrayer ? T.gold : T.card.withValues(alpha: .85),
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
@@ -63,7 +74,7 @@ class _HomeState extends State<Home> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('\${prayerTimes[i]} \${i < 2 ? 'ص' : 'م'}',
+                    Text('\${currentTimes[i]} \${i < 2 ? 'ص' : 'م'}',
                         textDirection: TextDirection.ltr,
                         style: const TextStyle(color: T.dark, fontSize: 20)),
                     Text(prayerNames[i],
@@ -98,10 +109,10 @@ class Month extends StatelessWidget {
    columns:const ['اليوم','فجر','شروق','ظهر','عصر','مغرب','عشاء'].map((x)=>DataColumn(label:Text(x,style:const TextStyle(color:T.gold,fontSize:11)))).toList(),
    rows:List.generate(30,(i)=>DataRow(cells:[
     DataCell(Text('${i+1}',style:const TextStyle(fontSize:11,color:T.dark))),
-    ...['05:18','06:48','12:05','15:02','17:12','18:38'].map((x)=>DataCell(Text(x,style:const TextStyle(fontSize:11,color:T.dark))))
+    ...((timetable?.forMonthDay(DateTime.now().month,i+1)?.prayerTimes)??['--:--','--:--','--:--','--:--','--:--','--:--']).map((x)=>DataCell(Text(x,style:const TextStyle(fontSize:11,color:T.dark))))
    ]))
   )),
-  const CardX(Text('جدول عرض تجريبي؛ يجب ربطه بالبيانات المعتمدة وحساب الموقع.',style:TextStyle(color:T.muted)))
+  const CardX(Text('الأوقات مأخوذة من جدول البيانات المحلي المضمّن، بصيغة 24 ساعة.',style:TextStyle(color:T.muted)))
  ]);
 }
 class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}
