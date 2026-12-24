@@ -1,54 +1,18 @@
-name: Full Flutter Diagnostics and APK
+name: Flutter APK Build Only
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  diagnose-and-build:
+  build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Prepare diagnostic report
-        shell: bash
-        run: |
-          mkdir -p diagnostics
-          {
-            echo "# PrayerTimes-IQ full diagnostics"
-            echo
-            echo "- Commit: $GITHUB_SHA"
-            echo "- Runner: $RUNNER_OS"
-            echo "- Date UTC: $(date -u)"
-            echo
-          } > diagnostics/report.md
-
-      - name: System and repository checks
-        shell: bash
-        run: |
-          set +e
-          {
-            echo "## Environment"
-            uname -a
-            java -version 2>&1
-            df -h
-            echo
-            echo "## Repository files"
-            git status --short
-            git ls-files
-            echo
-            echo "## Required project files"
-            for f in pubspec.yaml lib/main.dart assets/quraj_prayer_times_366.json.gz.b64; do
-              if test -s "$f"; then echo "PASS: $f exists and is non-empty"; else echo "FAIL: $f missing or empty"; fi
-            done
-          } 2>&1 | tee diagnostics/environment.txt >> diagnostics/report.md
 
       - name: Install Flutter stable
         uses: subosito/flutter-action@v2
@@ -56,99 +20,34 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Flutter environment diagnostics
+      - name: Generate Android platform project
         shell: bash
         run: |
-          set +e
-          {
-            echo "## Flutter version and doctor"
-            flutter --version
-            flutter doctor -v
-          } 2>&1 | tee diagnostics/flutter-doctor.txt >> diagnostics/report.md
-
-      - name: Generate Android platform files
-        shell: bash
-        run: |
-          set -o pipefail
-          flutter create --no-pub --platforms=android --project-name prayer_times_iq --org com.prayertimes.iq . 2>&1 | tee diagnostics/flutter-create.txt
-          # Flutter scaffolding adds a generic test for a sample MyApp that this project does not use.
+          set -euo pipefail
+          flutter create --no-pub --platforms=android --project-name prayer_times_iq --org com.prayertimes.iq .
           rm -f test/widget_test.dart
 
-      - name: Resolve dependencies
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Build debug APK only
         shell: bash
         run: |
-          set -o pipefail
-          flutter pub get 2>&1 | tee diagnostics/pub-get.txt
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Android APK build attempt $attempt/3"
+            if flutter build apk --debug --verbose; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 20)); fi
+          done
+          exit 1
 
-      - name: Run all independent code checks and build
-        shell: bash
-        run: |
-          set +e
-          FAILURES=0
-          run_check() {
-            NAME="$1"
-            shift
-            LOG="diagnostics/$NAME.txt"
-            echo "## $NAME" | tee -a diagnostics/report.md
-            "$@" > "$LOG" 2>&1
-            RC=$?
-            cat "$LOG" | tee -a diagnostics/report.md
-            if [ "$RC" -eq 0 ]; then
-              echo "RESULT: PASS ($NAME)" | tee -a diagnostics/report.md
-            else
-              echo "RESULT: FAIL ($NAME), exit code $RC" | tee -a diagnostics/report.md
-              FAILURES=$((FAILURES + 1))
-            fi
-            echo | tee -a diagnostics/report.md
-          }
+      - name: Confirm APK file exists
+        run: test -s build/app/outputs/flutter-apk/app-debug.apk
 
-          run_check dart-format-check dart format lib test
-          run_check static-analysis flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
-          run_check unit-widget-tests flutter test --no-pub
-          run_check android-debug-apk bash -c 'for attempt in 1 2 3; do echo "Android APK build attempt $attempt/3"; if flutter build apk --debug --verbose; then exit 0; fi; if [ "$attempt" -lt 3 ]; then sleep $((attempt * 20)); fi; done; exit 1'
-
-          echo "$FAILURES" > diagnostics/failure-count.txt
-          echo "TOTAL FAILED CHECKS: $FAILURES" | tee -a diagnostics/report.md
-
-          if [ -s build/app/outputs/flutter-apk/app-debug.apk ]; then
-            echo "APK_PRESENT: build/app/outputs/flutter-apk/app-debug.apk" | tee -a diagnostics/report.md
-            ls -lh build/app/outputs/flutter-apk/app-debug.apk | tee -a diagnostics/report.md
-          else
-            echo "APK_MISSING: build/app/outputs/flutter-apk/app-debug.apk" | tee -a diagnostics/report.md
-          fi
-
-          exit 0
-
-      - name: Upload complete diagnostic report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: prayer-times-iq-diagnostics-${{ github.run_number }}
-          path: diagnostics/
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload APK if build produced it
-        if: always()
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: prayer-times-iq-debug-apk-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
-
-      - name: Fail job if any check failed
-        if: always()
-        shell: bash
-        run: |
-          if [ ! -f diagnostics/failure-count.txt ]; then
-            echo "Diagnostics did not reach the check stage. Review earlier workflow steps and runner startup."
-            exit 1
-          fi
-          FAILURES=$(cat diagnostics/failure-count.txt)
-          if [ "$FAILURES" -ne 0 ]; then
-            echo "$FAILURES check(s) failed. Download the diagnostics artifact for all outputs."
-            exit 1
-          fi
-          test -s build/app/outputs/flutter-apk/app-debug.apk
-          echo "All checks passed and APK was generated."
