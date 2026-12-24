@@ -6,16 +6,12 @@ void main() {
   testWidgets('starts in Arabic RTL and clearly marks foundation status',
       (tester) async {
     await tester.pumpWidget(const PrayerTimesIqApp());
+    await tester.pumpAndSettle();
 
-    expect(find.text('PrayerTimes-IQ'), findsOneWidget);
-    expect(find.text('رفيقك الإسلامي اليومي'), findsOneWidget);
-    expect(
-      find.text(
-        'النسخة الحالية هي أساس التطبيق فقط؛ لم تُنفذ بعد '
-        'المواقيت أو المنبهات أو المحتوى الديني.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('مواقيت الصلاة — PrayerTimes-IQ'), findsOneWidget);
+    expect(find.text('مواقيت الصلاة اليومية'), findsOneWidget);
+    expect(find.text('الفجر'), findsOneWidget);
+    expect(find.text('العشاء'), findsOneWidget);
 
     final directionality = tester.widget<Directionality>(
       find.byType(Directionality).first,
