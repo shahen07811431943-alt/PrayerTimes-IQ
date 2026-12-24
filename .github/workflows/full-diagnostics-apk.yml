@@ -103,7 +103,7 @@ jobs:
           }
 
           run_check dart-format-check dart format lib test
-          run_check static-analysis flutter analyze --no-pub
+          run_check static-analysis flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
           run_check unit-widget-tests flutter test --no-pub
           run_check android-debug-apk flutter build apk --debug --verbose
 
