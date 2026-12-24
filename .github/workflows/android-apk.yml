@@ -45,6 +45,9 @@ jobs:
         run: |
           set -euxo pipefail
           flutter create --platforms=android --project-name prayer_times_iq --org com.prayertimes.iq .
+          # flutter create may regenerate its obsolete starter widget test;
+          # it references material_ui, which is not a dependency of this app.
+          rm -f test/widget_test.dart
 
       - name: Resolve packages
         shell: bash
