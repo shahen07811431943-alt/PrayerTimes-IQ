@@ -18,7 +18,7 @@
 **ما لم يُتحقق بعد:** Flutter SDK/build محلي، نجاح pub get/analyze/test، منصتا Android وiOS، قاعدة البيانات، التنقل والإذن والتوطين الكامل.
 **قبول:** build المنصتين، شاشة عربية أولية، CI ناجح، offline.
 
-## المرحلة 2: Prayer Engine
+## بيانات مواقيت محلية — تمت إضافتها، بانتظار اعتماد المصدر\n- [x] تحويل جدول PDF المقدم لمنطقة قراچ إلى asset مضغوط offline (366 يومًا، 12 شهرًا، مع 29 فبراير).\n- [x] إنشاء loader/lookup Dart وفحص بنية الصفوف والوقت والتكرار واكتمال أيام الشهور.\n- [x] حفظ manifest: provenance، hashes، تحويل 12h إلى PM، والقيود (السنة/المنطقة الزمنية/الإحداثيات/طريقة الحساب غير محددة).\n- [ ] مراجعة بشرية لكل صفحة PDF وتأكيد معنى قراچ والوقت المسائي، وسنة الجدول وtimezone والمصدر الرسمي.\n- [ ] مقارنة الجدول بمحرك حساب فلكي/مصدر محلي مستقل؛ لا تزال الدقة غير مقاسة.\n**الحالة:** dataset bundled for offline lookup, not yet approved as authoritative schedule or calibration data.\n\n## المرحلة 2: Prayer Engine
 - [ ] domain models، calculation methods، timezone/DST/high latitude/Asr/offsets.
 - [ ] reference fixtures، مقارنة dataset، holdout، metrics، calibration profile.
 **قبول:** tests مرجعية وحدودية، تقرير دقة واضح، no overfit، metadata.
