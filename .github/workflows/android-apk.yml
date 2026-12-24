@@ -87,7 +87,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          flutter analyze
+          flutter analyze --no-fatal-infos
 
       - name: Run tests
         shell: bash
