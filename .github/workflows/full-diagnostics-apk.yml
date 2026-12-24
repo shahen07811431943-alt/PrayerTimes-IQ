@@ -105,7 +105,7 @@ jobs:
           run_check dart-format-check dart format lib test
           run_check static-analysis flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
           run_check unit-widget-tests flutter test --no-pub
-          run_check android-debug-apk flutter build apk --debug --verbose
+          run_check android-debug-apk bash -c 'for attempt in 1 2 3; do echo "Android APK build attempt $attempt/3"; if flutter build apk --debug --verbose; then exit 0; fi; if [ "$attempt" -lt 3 ]; then sleep $((attempt * 20)); fi; done; exit 1'
 
           echo "$FAILURES" > diagnostics/failure-count.txt
           echo "TOTAL FAILED CHECKS: $FAILURES" | tee -a diagnostics/report.md
