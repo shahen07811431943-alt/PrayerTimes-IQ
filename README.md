@@ -35,3 +35,7 @@ The user explicitly rejected minute-of-day storage. The required timetable/model
 - نموذج Dart يحمل القيم canonical كـ24-hour HH:mm strings، ويحتوي validator/formatter وround-trip conversion.
 - loader يدعم حاليًا asset القديم المضغوط بالأعداد عبر تحويله إلى HH:mm أثناء التحميل. لم يُحوّل asset نفسه بعد إلى HH:mm.
 - الاختبارات مكتوبة لكنها لم تُشغّل بعد بسبب عدم توفر Flutter SDK في بيئة التنفيذ؛ دقة جدول PDF لم تُراجع بصريًا كاملة ولا تزال غير معتمدة.
+
+
+## SQLite local foundation (in progress)
+قاعدة SQLite إصدار 1 أضيفت محليًا، وتحتوي saved locations وcache لمواقيت الصلاة وتفضيلات المنبهات. مواقيت DB محفوظة كنصوص 24-hour HH:mm مع قيود تحقق. توجد اختبارات SQLite عبر FFI، لكنها لم تُشغّل/تُثبت بعد بنتيجة CI ناجحة. الـasset المضغوط ما زال يحتاج التحويل من legacy integer records إلى HH:mm.
