@@ -3,43 +3,53 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// Source-attributed month/day timetable row. The source does not name a
-/// Gregorian year, timezone, coordinates, or calculation method.
+/// Prayer times are stored as integer minutes since local midnight.
+/// 24-hour HH:mm strings are presentation-only getters.
 class LocalPrayerTimetableEntry {
   const LocalPrayerTimetableEntry({
     required this.month,
     required this.day,
-    required this.fajr,
-    required this.sunrise,
-    required this.dhuhr,
-    required this.asr,
-    required this.maghrib,
-    required this.isha,
+    required this.fajrMinutes,
+    required this.sunriseMinutes,
+    required this.dhuhrMinutes,
+    required this.asrMinutes,
+    required this.maghribMinutes,
+    required this.ishaMinutes,
   });
 
   final int month;
   final int day;
-  final String fajr;
-  final String sunrise;
-  final String dhuhr;
-  final String asr;
-  final String maghrib;
-  final String isha;
+  final int fajrMinutes;
+  final int sunriseMinutes;
+  final int dhuhrMinutes;
+  final int asrMinutes;
+  final int maghribMinutes;
+  final int ishaMinutes;
+
+  String get fajr => format24Hour(fajrMinutes);
+  String get sunrise => format24Hour(sunriseMinutes);
+  String get dhuhr => format24Hour(dhuhrMinutes);
+  String get asr => format24Hour(asrMinutes);
+  String get maghrib => format24Hour(maghribMinutes);
+  String get isha => format24Hour(ishaMinutes);
+
+  List<int> get prayerMinutes => [
+        fajrMinutes, sunriseMinutes, dhuhrMinutes,
+        asrMinutes, maghribMinutes, ishaMinutes,
+      ];
 
   factory LocalPrayerTimetableEntry.fromCompactRow(List<dynamic> row) {
     if (row.length != 8 || row.any((value) => value is! int)) {
-      throw const FormatException('Expected compact row [month, day, six minute values]');
+      throw const FormatException(
+        'Expected compact row [month, day, six minute values]',
+      );
     }
     final values = row.cast<int>();
     final entry = LocalPrayerTimetableEntry(
-      month: values[0],
-      day: values[1],
-      fajr: _formatMinute(values[2]),
-      sunrise: _formatMinute(values[3]),
-      dhuhr: _formatMinute(values[4]),
-      asr: _formatMinute(values[5]),
-      maghrib: _formatMinute(values[6]),
-      isha: _formatMinute(values[7]),
+      month: values[0], day: values[1],
+      fajrMinutes: values[2], sunriseMinutes: values[3],
+      dhuhrMinutes: values[4], asrMinutes: values[5],
+      maghribMinutes: values[6], ishaMinutes: values[7],
     );
     entry.validate();
     return entry;
@@ -50,17 +60,15 @@ class LocalPrayerTimetableEntry {
     if (date.month != month || date.day != day) {
       throw FormatException('Invalid month/day: $month/$day');
     }
-    for (final value in [fajr, sunrise, dhuhr, asr, maghrib, isha]) {
-      final parts = value.split(':');
-      final hour = int.parse(parts[0]);
-      final minute = int.parse(parts[1]);
-      if (hour > 23 || minute > 59) {
-        throw FormatException('Invalid timetable time: $value');
+    for (final minute in prayerMinutes) {
+      if (minute < 0 || minute >= 1440) {
+        throw FormatException('Minute-of-day outside 0..1439: $minute');
       }
     }
   }
 
-  static String _formatMinute(int minuteOfDay) {
+  /// Format a minute-of-day as 24-hour HH:mm without changing stored data.
+  static String format24Hour(int minuteOfDay) {
     if (minuteOfDay < 0 || minuteOfDay >= 1440) {
       throw FormatException('Minute-of-day outside 0..1439: $minuteOfDay');
     }
@@ -70,8 +78,7 @@ class LocalPrayerTimetableEntry {
   }
 }
 
-/// Offline source table lookup. Treat values as a local reference timetable,
-/// not a year-specific or scientifically calibrated prediction.
+/// Offline local reference timetable; not a calibrated prayer-time engine.
 class LocalPrayerTimetable {
   LocalPrayerTimetable._({
     required this.source,
