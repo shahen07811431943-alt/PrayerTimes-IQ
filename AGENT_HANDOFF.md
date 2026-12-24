@@ -63,3 +63,13 @@ lib/app, core, domain, data, features; test; integration_test; assets; android; 
 - `lib/app/prayer_times_iq_app.dart`: شاشة فعلية تقرأ timetable اليوم وتعرض الأوقات 12h ص/م بدل placeholder.
 - commits لهذه الملفات: `d3b6d6d84ec727f865492eb781619184b8e4999d`, `40c147aaa2780f01752a61bc89852e5f8d5e0653`, `0ada03fbee2fccc6c6bfeed7b9902fefbd6e2fbd`, `51b3ff2536bd15c8373ecb6d08b01897f0cd9c6d`.
 - لم يتم تشغيل Flutter analyze/test، ولم يتغير asset المضغوط نفسه بعد (ما زال legacy integers)، ولا يوجد تدقيق بصري كامل لـPDF. الخطوة التالية: تحديث asset/schema ثم DB foundation/migrations وCI diagnosis.
+
+
+## آخر تقدم تنفيذي — SQLite foundation (2026-12-24)
+- تمت إضافة lib/data/app_database.dart مع قاعدة SQLite إصدار 1: saved_locations, prayer_times_cache, alarm_preferences.
+- مواقيت الصلاة في DB مخزنة نصيًا HH:mm بنظام 24 ساعة مع SQL CHECK constraints، ولا تستخدم minute-of-day.
+- أضيفت saveTimetableEntry وgetTimetableForDate مع validation قبل الكتابة.
+- أضيفت sqflite وsqflite_common_ffi واختبارات SQLite لكتابة/قراءة الوقت ورفض 24:00.
+- commits: a0a69af قاعدة البيانات، 3154ba3 dependencies، ec5cae2 الاختبارات.
+- هذه الملفات committed لكن لم يثبت تشغيلها بعد؛ لا تعتبر tests ناجحة حتى نتيجة CI خضراء.
+- التالي: تحويل asset المضغوط إلى HH:mm مباشرة، إصلاح CI وتشغيل Flutter tests، ثم schema migrations/navigation/platform scaffold.
