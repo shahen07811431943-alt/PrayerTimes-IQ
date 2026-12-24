@@ -23,7 +23,63 @@ class Month extends StatelessWidget {
 }
 class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}
 class _AzkarState extends State<Azkar>{int cat=0,count=0;final cats=['الصباح','المساء','بعد الصلاة','أدعية قرآنية','أدعية نبوية','المفضلة','النوم','الاستيقاظ','المسجد','الوضوء','السفر','الاستغفار','التسبيح','الصلاة على النبي','الرزق','الكرب','الشفاء','الوالدان','البيت','متنوعة'];@override Widget build(BuildContext c)=>Pg('الأذكار والأدعية','تصنيفات • مفضلة • عداد',Icons.auto_awesome,[Wrap(spacing:6,runSpacing:6,children:cats.asMap().entries.map((e)=>ChoiceChip(label:Text(e.value),selected:cat==e.key,onSelected:(_)=>setState(()=>cat=e.key),selectedColor:T.gold.withValues(alpha:.2))).toList()),const SizedBox(height:12),CardX(Column(children:[Text('أذكار '+cats[cat],style:const TextStyle(fontWeight:FontWeight.bold,color:T.dark)),const Divider(height:25),const Text('اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',textAlign:TextAlign.center,style:TextStyle(fontSize:22,height:2,color:T.dark,fontWeight:FontWeight.bold)),const Text('نموذج نصي • ربط محتوى الأذكار الأصلي لاحقًا',style:TextStyle(color:T.muted,fontSize:11)),Text(count.toString(),style:const TextStyle(fontSize:32,color:T.gold)),FilledButton(onPressed:()=>setState(()=>count++),child:const Text('تسبيح')),TextButton(onPressed:()=>setState(()=>count=0),child:const Text('إعادة'))]))]);}
-class Qibla extends StatelessWidget{const Qibla({super.key});@override Widget build(BuildContext c)=>Pg('اتجاه القبلة','البوصلة • زاوية الاتجاه',Icons.explore,[const CardX(Column(children:[Text('وجّه الجهاز نحو القبلة',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:T.dark)),SizedBox(height:20),SizedBox(width:240,height:240,child:CustomPaint(painter:CompassPainter())),Text('زاوية القبلة: —° من الشمال',style:TextStyle(color:T.gold,fontSize:18,fontWeight:FontWeight.bold)),Text('هذه رسمة UI؛ الاتجاه الحقيقي يحتاج GPS وحساس البوصلة.',textAlign:TextAlign.center,style:TextStyle(color:T.muted))]))]);}}
+class Qibla extends StatelessWidget {
+  const Qibla({super.key});
+  @override
+  Widget build(BuildContext c) => Pg('اتجاه القبلة','البوصلة • زاوية الاتجاه',Icons.explore,[
+    const CardX(Column(children:[
+      Text('وجّه الجهاز نحو القبلة',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:T.dark)),
+      SizedBox(height:20),
+      SizedBox(width:240,height:240,child:CustomPaint(painter:CompassPainter())),
+      Text('زاوية القبلة: —° من الشمال',style:TextStyle(color:T.gold,fontSize:18,fontWeight:FontWeight.bold)),
+      Text('هذه رسمة UI؛ الاتجاه الحقيقي يحتاج GPS وحساس البوصلة.',textAlign:TextAlign.center,style:TextStyle(color:T.muted))
+    ]))
+  ]);
+}
 class CompassPainter extends CustomPainter{@override void paint(Canvas c,Size s){final o=Offset(s.width/2,s.height/2),r=s.width*.45;c.drawCircle(o,r,Paint()..color=T.gold..style=PaintingStyle.stroke..strokeWidth=4);c.drawLine(o,Offset(o.dx,o.dy-r+20),Paint()..color=T.gold..strokeWidth=9..strokeCap=StrokeCap.round);c.drawCircle(o,8,Paint()..color=T.dark);}@override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;}
 class Settings extends StatefulWidget{const Settings({super.key});@override State<Settings> createState()=>_SettingsState();}
-class _SettingsState extends State<Settings>{bool fajr=true,all=true,vibrate=true,silent=false,gps=false;double brightness=.7;Widget sw(String t,String d,bool v,ValueChanged<bool> cb)=>Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(t,style:const TextStyle(fontWeight:FontWeight.bold,color:T.dark)),Text(d,style:const TextStyle(fontSize:11,color:T.muted))])),Switch(value:v,onChanged:cb,activeThumbColor:T.gold)]);@override Widget build(BuildContext c)=>Pg('إعدادات مواقيتي','الأذان • الموقع • التخصيص',Icons.settings,[const H('إعدادات الأذان'),CardX(Column(children:[sw('أذان الفجر','تنبيه منفصل',fajr,(x)=>setState(()=>fajr=x)),const Divider(),sw('بقية الصلوات','تشغيل تنبيهات الصلاة',all,(x)=>setState(()=>all=x)),const Divider(),sw('الاهتزاز','اهتزاز عند التنبيه',vibrate,(x)=>setState(()=>vibrate=x)),const Divider(),sw('الصامت التلقائي','كتم الصوت وقت الصلاة',silent,(x)=>setState(()=>silent=x)),const ListTile(title:Text('اختيار المؤذن'),subtitle:Text('حمادي عبد الله'),trailing:Icon(Icons.music_note,color:T.gold))])),const SizedBox(height:14),const H('الموقع والحساب'),CardX(Column(children:[sw('GPS','موقع الجهاز بعد الإذن',gps,(x)=>setState(()=>gps=x)),const ListTile(title:Text('الموقع اليدوي'),subtitle:Text('خط العرض والطول والارتفاع'),trailing:Icon(Icons.location_on,color:T.gold)),const ListTile(title:Text('طريقة الحساب'),subtitle:Text('الزاوية والتصحيح المحلي'),trailing:Icon(Icons.calculate,color:T.gold)),const ListTile(title:Text('مذهب العصر'),subtitle:Text('قياسي أو حنفي'),trailing:Icon(Icons.tune,color:T.gold))])),const SizedBox(height:14),const H('سطوع الشاشة'),CardX(Column(children:[Row(children:[const Text('السطوع'),const Spacer(),Text(brightness.toStringAsFixed(1),style:const TextStyle(color:T.gold))]),Slider(value:brightness,onChanged:(x)=>setState(()=>brightness=x),activeColor:T.gold)])),const H('التطبيق والخصوصية'),const CardX(Column(children:[ListTile(title:Text('اللغة'),subtitle:Text('العربية RTL'),trailing:Icon(Icons.language,color:T.gold)),ListTile(title:Text('الأذونات'),subtitle:Text('الإشعارات والمنبهات الدقيقة والموقع'),trailing:Icon(Icons.security,color:T.gold)),ListTile(title:Text('البيانات المحلية'),subtitle:Text('العمل دون اتصال'),trailing:Icon(Icons.cloud_off,color:T.gold))]))]);}}
+class _SettingsState extends State<Settings> {
+  bool fajr=true,all=true,vibrate=true,silent=false,gps=false;
+  double brightness=.7;
+  Widget sw(String t,String d,bool v,ValueChanged<bool> cb)=>Row(children:[
+    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(t,style:const TextStyle(fontWeight:FontWeight.bold,color:T.dark)),
+      Text(d,style:const TextStyle(fontSize:11,color:T.muted))
+    ])),
+    Switch(value:v,onChanged:cb,activeThumbColor:T.gold)
+  ]);
+  @override
+  Widget build(BuildContext c)=>Pg('إعدادات مواقيتي','الأذان • الموقع • التخصيص',Icons.settings,[
+    const H('إعدادات الأذان'),
+    CardX(Column(children:[
+      sw('أذان الفجر','تنبيه منفصل',fajr,(x)=>setState(()=>fajr=x)),
+      const Divider(),
+      sw('بقية الصلوات','تشغيل تنبيهات الصلاة',all,(x)=>setState(()=>all=x)),
+      const Divider(),
+      sw('الاهتزاز','اهتزاز عند التنبيه',vibrate,(x)=>setState(()=>vibrate=x)),
+      const Divider(),
+      sw('الصامت التلقائي','كتم الصوت وقت الصلاة',silent,(x)=>setState(()=>silent=x)),
+      const ListTile(title:Text('اختيار المؤذن'),subtitle:Text('حمادي عبد الله'),trailing:Icon(Icons.music_note,color:T.gold))
+    ])),
+    const SizedBox(height:14),
+    const H('الموقع والحساب'),
+    CardX(Column(children:[
+      sw('GPS','موقع الجهاز بعد الإذن',gps,(x)=>setState(()=>gps=x)),
+      const ListTile(title:Text('الموقع اليدوي'),subtitle:Text('خط العرض والطول والارتفاع'),trailing:Icon(Icons.location_on,color:T.gold)),
+      const ListTile(title:Text('طريقة الحساب'),subtitle:Text('الزاوية والتصحيح المحلي'),trailing:Icon(Icons.calculate,color:T.gold)),
+      const ListTile(title:Text('مذهب العصر'),subtitle:Text('قياسي أو حنفي'),trailing:Icon(Icons.tune,color:T.gold))
+    ])),
+    const SizedBox(height:14),
+    const H('سطوع الشاشة'),
+    CardX(Column(children:[
+      Row(children:[const Text('السطوع'),const Spacer(),Text(brightness.toStringAsFixed(1),style:const TextStyle(color:T.gold))]),
+      Slider(value:brightness,onChanged:(x)=>setState(()=>brightness=x),activeColor:T.gold)
+    ])),
+    const H('التطبيق والخصوصية'),
+    const CardX(Column(children:[
+      ListTile(title:Text('اللغة'),subtitle:Text('العربية RTL'),trailing:Icon(Icons.language,color:T.gold)),
+      ListTile(title:Text('الأذونات'),subtitle:Text('الإشعارات والمنبهات الدقيقة والموقع'),trailing:Icon(Icons.security,color:T.gold)),
+      ListTile(title:Text('البيانات المحلية'),subtitle:Text('العمل دون اتصال'),trailing:Icon(Icons.cloud_off,color:T.gold))
+    ]))
+  ]);
+}
