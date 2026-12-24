@@ -13,3 +13,7 @@
 
 ## Local Quraj timetable data
 A source-attributed 366-row month/day table for the area printed as قراچ is now bundled for offline lookup at `assets/quraj_prayer_times_366.json.gz.b64`. See `assets/DATASET_MANIFEST.md` and `lib/data/local_prayer_timetable.dart`. The source does not identify its Gregorian year, timezone, coordinates, calculation method, or authority. Asr/Maghrib/Isha were provisionally interpreted as PM from the printed 12-hour notation. The table is not yet independently validated and must not be presented as a scientifically calibrated general prayer-time engine.
+
+
+## Internal time representation
+Prayer-time model fields use integer minutes since midnight (00:00–23:59). `HH:mm` in 24-hour format is a display getter only. See `docs/DECISIONS.md` and the roadmap verification status; the PDF-derived table remains pending full source-by-source validation and has not been calibrated or approved as an authoritative engine.
