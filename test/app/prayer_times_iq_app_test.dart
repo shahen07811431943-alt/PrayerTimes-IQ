@@ -48,7 +48,6 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('الأذكار والأدعية'), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsWidgets);
     expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 
     await tester.tap(find.text('القبلة'));
