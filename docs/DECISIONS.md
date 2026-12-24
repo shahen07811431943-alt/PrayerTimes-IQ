@@ -33,3 +33,10 @@
 - Source year, timezone, coordinates, method, authority, and observation/calculation provenance remain unknown. February 29 present.
 - Printed clock appears 12-hour; Asr/Maghrib/Isha were interpreted as PM. This is an explicit provisional assumption, not confirmed metadata.
 - Dataset may be used as a local timetable/reference candidate; not yet declared calibrated/accurate or suitable as a universal prayer calculation engine.
+
+
+## 2026-12-24 — معيار تخزين الوقت
+- القرار: تخزن أوقات الجدول في domain model كأعداد صحيحة تمثل الدقائق منذ منتصف الليل، النطاق 0..1439. مثال 14:50 = 890.
+- عرض `HH:mm` بنظام 24 ساعة هو تحويل presentation لا قيمة التخزين الأساسية. لا تُخزن AM/PM ولا يعتمد التحويل على تخمين عند العرض.
+- asset المصدر يبقى كما هو، ولا يجرى أي تعديل رقمي على الجدول ضمن هذا التغيير.
+- أضيفت اختبارات على عينة 1 يناير و29 فبراير وحدود formatter. الاختبارات أضيفت للكود لكن لم تُشغّل لغياب Flutter SDK في بيئة الجلسة.
