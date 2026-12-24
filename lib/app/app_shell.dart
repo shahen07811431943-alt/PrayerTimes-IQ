@@ -27,8 +27,8 @@ class Qibla extends StatelessWidget {
   const Qibla({super.key});
   @override
   Widget build(BuildContext c) => Pg('اتجاه القبلة','البوصلة • زاوية الاتجاه',Icons.explore,[
-    const CardX(Column(children:[
-      Text('وجّه الجهاز نحو القبلة',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:T.dark)),
+    CardX(Column(children:[
+      const Text('وجّه الجهاز نحو القبلة',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold,color:T.dark)),
       SizedBox(height:20),
       SizedBox(width:240,height:240,child:CustomPaint(painter:CompassPainter())),
       Text('زاوية القبلة: —° من الشمال',style:TextStyle(color:T.gold,fontSize:18,fontWeight:FontWeight.bold)),
