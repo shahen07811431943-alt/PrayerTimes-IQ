@@ -26,16 +26,6 @@ class _HomeState extends State<Home> {
   int get nextPrayer {for(var i=0;i<currentTimes.length;i++){final p=currentTimes[i].split(':');final d=DateTime(now.year,now.month,now.day,int.parse(p[0]),int.parse(p[1]));if(d.isAfter(now))return i;}return 0;}
   Duration get nextDuration {final p=currentTimes[nextPrayer].split(':');var d=DateTime(now.year,now.month,now.day,int.parse(p[0]),int.parse(p[1]));if(!d.isAfter(now))d=d.add(const Duration(days:1));return d.difference(now);}
   String get countdown=> '\${nextDuration.inHours.toString().padLeft(2,'0')}:\${(nextDuration.inMinutes%60).toString().padLeft(2,'0')}:\${(nextDuration.inSeconds%60).toString().padLeft(2,'0')}';
-  @override
-  void initState() {
-    super.initState();
-    Future.doWhile(() async {
-      await Future<void>.delayed(const Duration(seconds: 1));
-      if (!mounted) return false;
-      setState(() => now = DateTime.now());
-      return true;
-    });
-  }
 
   static const prayerNames = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
   static const prayerTimes = ['05:18', '06:48', '12:05', '15:02', '17:12', '18:38'];
