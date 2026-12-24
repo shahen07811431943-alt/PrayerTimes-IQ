@@ -6,24 +6,47 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Flutter stable
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - run: flutter create --platforms=android .
-      - run: flutter --version
-      - run: flutter pub get
-      - run: dart format lib test
-      - run: flutter analyze
-      - run: flutter test
-      - run: flutter build apk --debug
-      - uses: actions/upload-artifact@v4
+
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --project-name prayer_times_iq .
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Build debug APK
+        id: build-apk
+        run: flutter build apk --debug
+
+      - name: Format Dart
+        run: dart format lib test
+
+      - name: Analyze Dart
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Upload APK
+        if: steps.build-apk.outcome == 'success'
+        uses: actions/upload-artifact@v4
         with:
           name: prayer-times-iq-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
           retention-days: 14
