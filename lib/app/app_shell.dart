@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/local_prayer_timetable.dart';
@@ -121,7 +122,12 @@ class _MonthState extends State<Month>{
  ]);
 }
 class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}
-class _AzkarState extends State<Azkar>{int cat=0,count=0;final cats=['الصباح','المساء','بعد الصلاة','أدعية قرآنية','أدعية نبوية','المفضلة','النوم','الاستيقاظ','المسجد','الوضوء','السفر','الاستغفار','التسبيح','الصلاة على النبي','الرزق','الكرب','الشفاء','الوالدان','البيت','متنوعة'];@override Widget build(BuildContext c)=>Pg('الأذكار والأدعية','تصنيفات • مفضلة • عداد',Icons.auto_awesome,[Wrap(spacing:6,runSpacing:6,children:cats.asMap().entries.map((e)=>ChoiceChip(label:Text(e.value),selected:cat==e.key,onSelected:(_)=>setState(()=>cat=e.key),selectedColor:T.gold.withValues(alpha:.2))).toList()),const SizedBox(height:12),CardX(Column(children:[Text('أذكار '+cats[cat],style:const TextStyle(fontWeight:FontWeight.bold,color:T.dark)),const Divider(height:25),const Text('اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',textAlign:TextAlign.center,style:TextStyle(fontSize:22,height:2,color:T.dark,fontWeight:FontWeight.bold)),const Text('نموذج نصي • ربط محتوى الأذكار الأصلي لاحقًا',style:TextStyle(color:T.muted,fontSize:11)),Text(count.toString(),style:const TextStyle(fontSize:32,color:T.gold)),FilledButton(onPressed:()=>setState(()=>count++),child:const Text('تسبيح')),TextButton(onPressed:()=>setState(()=>count=0),child:const Text('إعادة'))]))]);}
+class _AzkarState extends State<Azkar>{
+ List<dynamic> contents=[],supplications=[];int category=1,count=0;bool loading=true;
+ @override void initState(){super.initState();_loadOriginal();}
+ Future<void> _loadOriginal()async{try{contents=jsonDecode(await rootBundle.loadString('assets/moakete/contents.json'));supplications=jsonDecode(await rootBundle.loadString('assets/moakete/supplications.json'));}catch(e){debugPrint('Azkar load error: $e');}if(mounted)setState(()=>loading=false);}
+ @override Widget build(BuildContext c){final ids=contents.map((x)=>x['categoryId']).toSet().toList()..sort();final selected=contents.where((x)=>x['categoryId']==category).toList();return Pg('الأذكار والأدعية','محتوى الأذكار الأصلي • التصنيفات • عداد التكرار',Icons.auto_awesome,[if(loading)const Center(child:CircularProgressIndicator(color:T.gold)),if(!loading)Wrap(spacing:7,runSpacing:7,children:ids.map((id){final label=contents.firstWhere((x)=>x['categoryId']==id)['title'].toString();return ChoiceChip(label:Text(label),selected:category==id,selectedColor:T.gold.withValues(alpha:.2),onSelected:(_)=>setState(()=>category=id));}).toList()),const SizedBox(height:12),...selected.map((item){final entries=supplications.where((x)=>x['contentId']==item['id']).toList();return CardX(Column(children:[Text(item['title'].toString(),style:const TextStyle(color:T.gold,fontWeight:FontWeight.bold,fontSize:17)),const Divider(height:22),...entries.map((entry)=>Column(children:[Text((entry['parts'] as List).map((p)=>p['text'].toString()).join('\n'),textAlign:TextAlign.center,style:const TextStyle(color:T.dark,fontSize:20,height:1.9)),Row(mainAxisAlignment:MainAxisAlignment.center,children:[IconButton(onPressed:()=>setState(()=>count=count>0?count-1:0),icon:const Icon(Icons.remove_circle_outline,color:T.gold)),Text('$count',style:const TextStyle(color:T.gold,fontSize:28,fontWeight:FontWeight.bold)),IconButton(onPressed:()=>setState(()=>count++),icon:const Icon(Icons.add_circle_outline,color:T.gold)),IconButton(onPressed:()=>setState(()=>count=0),icon:const Icon(Icons.refresh,color:T.gold))]),const Divider(height:24)]))]));})]);}
+}
 class Qibla extends StatelessWidget {
   const Qibla({super.key});
   @override
