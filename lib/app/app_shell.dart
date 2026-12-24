@@ -25,15 +25,15 @@ class _HomeState extends State<Home> {
   List<String> get currentTimes=>timetable?.forMonthDay(now.month,now.day)?.prayerTimes??prayerTimes;
   int get nextPrayer {for(var i=0;i<currentTimes.length;i++){final p=currentTimes[i].split(':');final d=DateTime(now.year,now.month,now.day,int.parse(p[0]),int.parse(p[1]));if(d.isAfter(now))return i;}return 0;}
   Duration get nextDuration {final p=currentTimes[nextPrayer].split(':');var d=DateTime(now.year,now.month,now.day,int.parse(p[0]),int.parse(p[1]));if(!d.isAfter(now))d=d.add(const Duration(days:1));return d.difference(now);}
-  String get countdown=> '\${nextDuration.inHours.toString().padLeft(2,'0')}:\${(nextDuration.inMinutes%60).toString().padLeft(2,'0')}:\${(nextDuration.inSeconds%60).toString().padLeft(2,'0')}';
+  String get countdown => '${nextDuration.inHours.toString().padLeft(2, '0')}:${(nextDuration.inMinutes % 60).toString().padLeft(2, '0')}:${(nextDuration.inSeconds % 60).toString().padLeft(2, '0')}';
 
   static const prayerNames = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
   static const prayerTimes = ['05:18', '06:48', '12:05', '15:02', '17:12', '18:38'];
 
   @override
   Widget build(BuildContext context) {
-    final date = '\${_weekday(now.weekday)}، \${now.day} \${_month(now.month)} \${now.year}';
-    final time = '\${_two(now.hour % 12 == 0 ? 12 : now.hour % 12)}:\${_two(now.minute)}:\${_two(now.second)} \${now.hour >= 12 ? 'م' : 'ص'}';
+    final date = '${_weekday(now.weekday)}، ${now.day} ${_month(now.month)} ${now.year}';
+    final time = '${_two(now.hour % 12 == 0 ? 12 : now.hour % 12)}:${_two(now.minute)}:${_two(now.second)} ${now.hour >= 12 ? 'م' : 'ص'}';
     return Container(
       color: T.bg,
       child: ListView(
@@ -65,7 +65,7 @@ class _HomeState extends State<Home> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('\${currentTimes[i]} \${i < 2 ? 'ص' : 'م'}',
+                    Text('${currentTimes[i]} ${i < 2 ? 'ص' : 'م'}',
                         textDirection: TextDirection.ltr,
                         style: const TextStyle(color: T.dark, fontSize: 20)),
                     Text(prayerNames[i],
