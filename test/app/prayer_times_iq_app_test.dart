@@ -44,10 +44,17 @@ void main() {
     expect(find.text('عرض الشهر • المواقيت الستة'), findsOneWidget);
 
     await tester.tap(find.text('الأذكار'));
-    // Allow the two bundled JSON assets to load before checking the screen.
+    // Allow the bundled JSON assets to load before checking the screen.
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('الأذكار والأدعية'), findsOneWidget);
+    // The first azkar card follows a large category list and may be below
+    // the viewport; scroll it into view before asserting its content.
+    await tester.scrollUntilVisible(
+      find.text('أذكار الصباح والمساء'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 
     await tester.tap(find.text('القبلة'));
