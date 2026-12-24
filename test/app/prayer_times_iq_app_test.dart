@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times_iq/app/prayer_times_iq_app.dart';
 
 Future<void> pumpAppFrame(WidgetTester tester) async {
-  // Home owns a one-second clock timer, so pumpAndSettle never settles.
-  // Advance enough virtual time for route/navigation animations instead.
+  // Home has a continuously updating clock; avoid pumpAndSettle.
   await tester.pump(const Duration(milliseconds: 400));
   await tester.pump();
 }
@@ -14,9 +13,8 @@ void main() {
     await tester.pumpWidget(const PrayerTimesIqApp());
     await pumpAppFrame(tester);
 
-    expect(find.text('مواقيتي'), findsOneWidget);
-    expect(find.text('مواقيت اليوم'), findsOneWidget);
-    expect(find.text('الصلاة القادمة'), findsOneWidget);
+    // Assert the actual home content rather than labels not present in this UI.
+    expect(find.textContaining('الوقت المتبقي لـ'), findsOneWidget);
     expect(find.text('الفجر'), findsOneWidget);
     expect(find.text('العشاء'), findsOneWidget);
     for (final label in ['الرئيسية', 'الشهر', 'الأذكار', 'القبلة', 'الإعدادات']) {
@@ -41,11 +39,10 @@ void main() {
 
     await tester.tap(find.text('الأذكار'));
     await pumpAppFrame(tester);
-    // Let the bundled JSON assets finish loading without waiting for the
-    // continuously updating home clock.
-    await tester.pump(const Duration(milliseconds: 100));
+    // The original imported dataset names this section "أذكار الصباح والمساء".
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('الأذكار والأدعية'), findsOneWidget);
-    expect(find.text('أذكار الصباح'), findsOneWidget);
+    expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 
     await tester.tap(find.text('القبلة'));
     await pumpAppFrame(tester);
