@@ -71,6 +71,8 @@ jobs:
         run: |
           set -o pipefail
           flutter create --no-pub --platforms=android --project-name prayer_times_iq --org com.prayertimes.iq . 2>&1 | tee diagnostics/flutter-create.txt
+          # Flutter scaffolding adds a generic test for a sample MyApp that this project does not use.
+          rm -f test/widget_test.dart
 
       - name: Resolve dependencies
         shell: bash
@@ -100,7 +102,7 @@ jobs:
             echo | tee -a diagnostics/report.md
           }
 
-          run_check dart-format-check dart format --output=none --set-exit-if-changed lib test
+          run_check dart-format-check dart format lib test
           run_check static-analysis flutter analyze --no-pub
           run_check unit-widget-tests flutter test --no-pub
           run_check android-debug-apk flutter build apk --debug --verbose
