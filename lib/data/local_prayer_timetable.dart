@@ -3,53 +3,70 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// Prayer times are stored as integer minutes since local midnight.
-/// 24-hour HH:mm strings are presentation-only getters.
+import 'prayer_time_format.dart';
+
+/// A timetable row. Canonical time values are 24-hour HH:mm strings.
 class LocalPrayerTimetableEntry {
   const LocalPrayerTimetableEntry({
     required this.month,
     required this.day,
-    required this.fajrMinutes,
-    required this.sunriseMinutes,
-    required this.dhuhrMinutes,
-    required this.asrMinutes,
-    required this.maghribMinutes,
-    required this.ishaMinutes,
+    required this.fajr,
+    required this.sunrise,
+    required this.dhuhr,
+    required this.asr,
+    required this.maghrib,
+    required this.isha,
   });
 
   final int month;
   final int day;
-  final int fajrMinutes;
-  final int sunriseMinutes;
-  final int dhuhrMinutes;
-  final int asrMinutes;
-  final int maghribMinutes;
-  final int ishaMinutes;
+  final String fajr;
+  final String sunrise;
+  final String dhuhr;
+  final String asr;
+  final String maghrib;
+  final String isha;
 
-  String get fajr => format24Hour(fajrMinutes);
-  String get sunrise => format24Hour(sunriseMinutes);
-  String get dhuhr => format24Hour(dhuhrMinutes);
-  String get asr => format24Hour(asrMinutes);
-  String get maghrib => format24Hour(maghribMinutes);
-  String get isha => format24Hour(ishaMinutes);
+  List<String> get prayerTimes => [fajr, sunrise, dhuhr, asr, maghrib, isha];
 
-  List<int> get prayerMinutes => [
-        fajrMinutes, sunriseMinutes, dhuhrMinutes,
-        asrMinutes, maghribMinutes, ishaMinutes,
-      ];
-
+  /// Backward-compatible reader for the currently compact legacy asset.
+  /// Converts minute integers immediately to canonical HH:mm strings.
   factory LocalPrayerTimetableEntry.fromCompactRow(List<dynamic> row) {
     if (row.length != 8 || row.any((value) => value is! int)) {
       throw const FormatException(
-        'Expected compact row [month, day, six minute values]',
+        'Expected legacy row [month, day, six minute-of-day values]',
       );
     }
     final values = row.cast<int>();
     final entry = LocalPrayerTimetableEntry(
-      month: values[0], day: values[1],
-      fajrMinutes: values[2], sunriseMinutes: values[3],
-      dhuhrMinutes: values[4], asrMinutes: values[5],
-      maghribMinutes: values[6], ishaMinutes: values[7],
+      month: values[0],
+      day: values[1],
+      fajr: PrayerTimeFormat.fromLegacyMinuteOfDay(values[2]),
+      sunrise: PrayerTimeFormat.fromLegacyMinuteOfDay(values[3]),
+      dhuhr: PrayerTimeFormat.fromLegacyMinuteOfDay(values[4]),
+      asr: PrayerTimeFormat.fromLegacyMinuteOfDay(values[5]),
+      maghrib: PrayerTimeFormat.fromLegacyMinuteOfDay(values[6]),
+      isha: PrayerTimeFormat.fromLegacyMinuteOfDay(values[7]),
+    );
+    entry.validate();
+    return entry;
+  }
+
+  /// Native 24-hour JSON row: [month, day, fajr, sunrise, dhuhr, asr, maghrib, isha].
+  factory LocalPrayerTimetableEntry.from24HourRow(List<dynamic> row) {
+    if (row.length != 8 || row[0] is! int || row[1] is! int ||
+        row.skip(2).any((value) => value is! String)) {
+      throw const FormatException('Expected row with month/day and six HH:mm strings');
+    }
+    final entry = LocalPrayerTimetableEntry(
+      month: row[0] as int,
+      day: row[1] as int,
+      fajr: row[2] as String,
+      sunrise: row[3] as String,
+      dhuhr: row[4] as String,
+      asr: row[5] as String,
+      maghrib: row[6] as String,
+      isha: row[7] as String,
     );
     entry.validate();
     return entry;
@@ -60,21 +77,9 @@ class LocalPrayerTimetableEntry {
     if (date.month != month || date.day != day) {
       throw FormatException('Invalid month/day: $month/$day');
     }
-    for (final minute in prayerMinutes) {
-      if (minute < 0 || minute >= 1440) {
-        throw FormatException('Minute-of-day outside 0..1439: $minute');
-      }
+    for (final time in prayerTimes) {
+      PrayerTimeFormat.parse24Hour(time);
     }
-  }
-
-  /// Format a minute-of-day as 24-hour HH:mm without changing stored data.
-  static String format24Hour(int minuteOfDay) {
-    if (minuteOfDay < 0 || minuteOfDay >= 1440) {
-      throw FormatException('Minute-of-day outside 0..1439: $minuteOfDay');
-    }
-    final hour = minuteOfDay ~/ 60;
-    final minute = minuteOfDay % 60;
-    return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
   }
 }
 
@@ -109,7 +114,10 @@ class LocalPrayerTimetable {
     }
     final entries = rawRecords.map((raw) {
       if (raw is! List) throw const FormatException('Record must be compact array');
-      return LocalPrayerTimetableEntry.fromCompactRow(raw);
+      final hasStrings = raw.length == 8 && raw.skip(2).every((value) => value is String);
+      return hasStrings
+          ? LocalPrayerTimetableEntry.from24HourRow(raw)
+          : LocalPrayerTimetableEntry.fromCompactRow(raw);
     }).toList();
 
     final keys = entries.map((entry) => _key(entry.month, entry.day)).toSet();
