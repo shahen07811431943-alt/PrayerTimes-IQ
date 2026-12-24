@@ -1,6 +1,6 @@
 # خارطة الطريق والتنفيذ
 
-الحالة الحالية: **المرحلة 1 قيد التنفيذ: تأسيس Flutter الأولي أُضيف إلى المستودع، لكن لم يُبنَ أو يُختبر محليًا بعد.** لا تغير الحالة إلى Done دون كود واختبار/دليل.
+الحالة الحالية: **المرحلة 1 قيد التنفيذ: تأسيس Flutter الأولي أُضيف إلى المستودع، لكن بناء التطبيق واختبار الكود لم يثبت نجاحهما.** لا تغير الحالة إلى Done دون كود واختبار/دليل.
 
 ## المرحلة 0: مواصفات وبيانات
 - [x] كتابة وثائق المشروع وhandoff.
@@ -14,6 +14,7 @@
 - [ ] scaffold Android/iOS، CI، lint، tests، RTL/localization، theme/accessibility.
 - [ ] navigation، onboarding، permissions، local DB/migrations.
 **ما أُضيف مبدئيًا في 2026-12-24:** pubspec وDart entry point، Material 3 shell عربي RTL، واجهة تأسيسية توضح أن الميزات غير منفذة، smoke test RTL، وGitHub Actions workflow للتحليل والاختبارات.
+**حالة التحقق:** Workflow أُطلق تلقائيًا بعد pushes وسجّل فشلًا مبكرًا؛ بيانات jobs لا تعرض steps وملفات logs لم تُرجع تفاصيل الخطأ. لذلك لا يمكن اعتبار build/analyze/test ناجحًا. لم يُشغّل Flutter محليًا من هذه الجلسة.
 **ما لم يُتحقق بعد:** Flutter SDK/build محلي، نجاح pub get/analyze/test، منصتا Android وiOS، قاعدة البيانات، التنقل والإذن والتوطين الكامل.
 **قبول:** build المنصتين، شاشة عربية أولية، CI ناجح، offline.
 
