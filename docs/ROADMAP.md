@@ -1,6 +1,6 @@
 # خارطة الطريق والتنفيذ
 
-الحالة الحالية: **وثائق تأسيسية فقط، لم يبدأ التطبيق البرمجي.** لا تغير الحالة إلى Done دون كود واختبار/دليل.
+الحالة الحالية: **المرحلة 1 قيد التنفيذ: تأسيس Flutter الأولي أُضيف إلى المستودع، لكن لم يُبنَ أو يُختبر محليًا بعد.** لا تغير الحالة إلى Done دون كود واختبار/دليل.
 
 ## المرحلة 0: مواصفات وبيانات
 - [x] كتابة وثائق المشروع وhandoff.
@@ -11,46 +11,48 @@
 **قبول:** القرارات مسجلة، dataset manifest وجودة معروفة، لا ادعاء دقة بلا evidence.
 
 ## المرحلة 1: Flutter Foundation
-- scaffold Android/iOS، CI، lint، tests، RTL/localization، theme/accessibility.
-- navigation، onboarding، permissions، local DB/migrations.
+- [ ] scaffold Android/iOS، CI، lint، tests، RTL/localization، theme/accessibility.
+- [ ] navigation، onboarding، permissions، local DB/migrations.
+**ما أُضيف مبدئيًا في 2026-12-24:** pubspec وDart entry point، Material 3 shell عربي RTL، واجهة تأسيسية توضح أن الميزات غير منفذة، smoke test RTL، وGitHub Actions workflow للتحليل والاختبارات.
+**ما لم يُتحقق بعد:** Flutter SDK/build محلي، نجاح pub get/analyze/test، منصتا Android وiOS، قاعدة البيانات، التنقل والإذن والتوطين الكامل.
 **قبول:** build المنصتين، شاشة عربية أولية، CI ناجح، offline.
 
 ## المرحلة 2: Prayer Engine
-- domain models، calculation methods، timezone/DST/high latitude/Asr/offsets.
-- reference fixtures، مقارنة dataset، holdout، metrics، calibration profile.
+- [ ] domain models، calculation methods، timezone/DST/high latitude/Asr/offsets.
+- [ ] reference fixtures، مقارنة dataset، holdout، metrics، calibration profile.
 **قبول:** tests مرجعية وحدودية، تقرير دقة واضح، no overfit، metadata.
 
 ## المرحلة 3: مواقيت ومنبهات
-- home/dashboard، next prayer/countdown/table، location profiles.
-- per-prayer alarms، pre-alert، audio/vibration/silent، schedule reconciliation.
-- Android/iOS native permissions/limits، reboot/date/timezone changes.
+- [ ] home/dashboard، next prayer/countdown/table، location profiles.
+- [ ] per-prayer alarms، pre-alert، audio/vibration/silent، schedule reconciliation.
+- [ ] Android/iOS native permissions/limits، reboot/date/timezone changes.
 **قبول:** اختبار أجهزة حقيقية، منع duplicates، حالة الجدولة واضحة، القيود موثقة.
 
 ## المرحلة 4: القبلة والتقويم
-- qibla bearing/compass/calibration/fallback.
-- Hijri/Gregorian، sources/overrides، reminders.
+- [ ] qibla bearing/compass/calibration/fallback.
+- [ ] Hijri/Gregorian، sources/overrides، reminders.
 **قبول:** reference tests، sensor/location fallback، مصدر التقويم ظاهر.
 
 ## المرحلة 5: القرآن
-- مصدر نص موثوق، navigation/reading/bookmarks/search، tafsir/translation attribution، licensed audio/download، reading plan.
+- [ ] مصدر نص موثوق، navigation/reading/bookmarks/search، tafsir/translation attribution، licensed audio/download، reading plan.
 **قبول:** content integrity/rights، RTL، offline، بحث وحفظ.
 
 ## المرحلة 6: الأذكار
-- categorized content، sources/takhrij، counter/favorites/progress، reminders/audio، offline.
+- [ ] categorized content، sources/takhrij، counter/favorites/progress، reminders/audio، offline.
 **قبول:** مراجعة المحتوى والمصدر والحقوق.
 
 ## المرحلة 7: رمضان/صيام/حج وعمرة
-- Ramadan calendar/iftar/suhoor، fasting reminders، adhkar/reading plans، Hajj/Umrah guides/checklists.
+- [ ] Ramadan calendar/iftar/suhoor، fasting reminders، adhkar/reading plans، Hajj/Umrah guides/checklists.
 **قبول:** مواقيت ومصادر محلية، محتوى موثق، توضيح حدود المعلومات.
 
 ## المرحلة 8: المساجد/السفر/الأدوات
-- saved locations/travel profiles، mosque source/maps، tasbih، zakat calculator، widgets/export/mosque mode/customization.
+- [ ] saved locations/travel profiles، mosque source/maps، tasbih، zakat calculator، widgets/export/mosque mode/customization.
 **قبول:** data source labels، offline states، privacy/accessibility.
 
 ## المرحلة 9: QA والإطلاق
-- unit/integration/UI/accessibility/localization tests.
-- Android Doze/OEM/exact alarms/reboot، iOS permissions/Focus/sound، actual devices.
-- privacy policy، licenses، performance، export/delete، signing/AAB/Play internal testing، TestFlight/App Store.
+- [ ] unit/integration/UI/accessibility/localization tests.
+- [ ] Android Doze/OEM/exact alarms/reboot، iOS permissions/Focus/sound، actual devices.
+- [ ] privacy policy، licenses، performance، export/delete، signing/AAB/Play internal testing، TestFlight/App Store.
 **قبول:** release checklist، known limitations، smoke test، no critical issues.
 
 ## نظام التقدم
