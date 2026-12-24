@@ -17,3 +17,7 @@ A source-attributed 366-row month/day table for the area printed as قراچ is 
 
 ## Internal time representation
 Prayer-time model fields use integer minutes since midnight (00:00–23:59). `HH:mm` in 24-hour format is a display getter only. See `docs/DECISIONS.md` and the roadmap verification status; the PDF-derived table remains pending full source-by-source validation and has not been calibrated or approved as an authoritative engine.
+
+
+## Time format correction
+The user explicitly rejected minute-of-day storage. The required timetable/model representation is 24-hour `HH:mm` directly (e.g. `05:50`, `14:50`, `17:06`), with alarms using full 24-hour time to distinguish 11:00 from 23:00. The current compact dataset and Dart model still need coordinated conversion; see the handoff and decisions log. Do not claim this conversion is complete.
