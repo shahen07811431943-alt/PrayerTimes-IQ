@@ -6,7 +6,90 @@ class Pg extends StatelessWidget{const Pg(this.title,this.sub,this.icon,this.chi
 class CardX extends StatelessWidget{const CardX(this.child,{super.key});final Widget child;@override Widget build(BuildContext c)=>Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:T.card,borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFE8DDC7))),child:child);}
 class H extends StatelessWidget{const H(this.t,{super.key});final String t;@override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.only(bottom:10),child:Text(t,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:T.dark)));}
 class Prayer extends StatelessWidget{const Prayer(this.n,this.time,this.icon,{super.key,this.active=false});final String n,time;final IconData icon;final bool active;@override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.symmetric(vertical:7),child:Row(children:[Icon(icon,color:T.gold),const SizedBox(width:12),Expanded(child:Text(n,style:TextStyle(color:T.dark,fontWeight:active?FontWeight.bold:FontWeight.normal))),if(active)const Text('القادمة ',style:TextStyle(color:T.green,fontSize:11)),Text(time,textDirection:TextDirection.ltr,style:const TextStyle(color:T.dark,fontWeight:FontWeight.bold))]));}
-class Home extends StatelessWidget{const Home({super.key});@override Widget build(BuildContext c)=>Pg('مواقيتي','أوقات الصلاة والأذكار • واجهة عربية',Icons.mosque,[Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(gradient:const LinearGradient(colors:[T.dark,T.gold]),borderRadius:BorderRadius.circular(24)),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('التاريخ الهجري والميلادي',style:TextStyle(color:Color(0xFFE9D9B8))),SizedBox(height:18),Text('الصلاة القادمة',style:TextStyle(color:Color(0xFFE9D9B8))),Row(children:[Expanded(child:Text('المغرب',style:TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold))),Text('05:12 م',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold))]),Divider(color:Color(0x55FFFFFF)),Text('العد التنازلي للصلاة القادمة',style:TextStyle(color:Color(0xFFE9D9B8)))])),const SizedBox(height:16),const H('مواقيت اليوم'),const CardX(Column(children:[Prayer('الفجر','05:18 ص',Icons.nightlight),Divider(color:T.bg),Prayer('الشروق','06:48 ص',Icons.wb_twilight),Divider(color:T.bg),Prayer('الظهر','12:05 م',Icons.wb_sunny),Divider(color:T.bg),Prayer('العصر','03:02 م',Icons.sunny),Divider(color:T.bg),Prayer('المغرب','05:12 م',Icons.wb_twilight,active:true),Divider(color:T.bg),Prayer('العشاء','06:38 م',Icons.nights_stay)])),const SizedBox(height:16),const H('خدمات مواقيتي'),const CardX(Column(children:[ListTile(title:Text('جدول مواقيت الشهر'),leading:Icon(Icons.calendar_month,color:T.gold)),ListTile(title:Text('الأذكار والأدعية'),leading:Icon(Icons.auto_awesome,color:T.gold)),ListTile(title:Text('اتجاه القبلة'),leading:Icon(Icons.explore,color:T.gold)),ListTile(title:Text('إعدادات الأذان'),leading:Icon(Icons.notifications,color:T.gold))])),const CardX(Text('الأوقات الظاهرة نموذج UI فقط، يجب ربطها ببيانات المصدر الأصلية قبل اعتمادها.',style:TextStyle(color:T.muted,height:1.5)))]);}
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  DateTime now = DateTime.now();
+  @override
+  void initState() {
+    super.initState();
+    Future.doWhile(() async {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      if (!mounted) return false;
+      setState(() => now = DateTime.now());
+      return true;
+    });
+  }
+
+  static const prayerNames = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+  static const prayerTimes = ['05:18', '06:48', '12:05', '15:02', '17:12', '18:38'];
+
+  @override
+  Widget build(BuildContext context) {
+    final date = '\${_weekday(now.weekday)}، \${now.day} \${_month(now.month)} \${now.year}';
+    final time = '\${_two(now.hour % 12 == 0 ? 12 : now.hour % 12)}:\${_two(now.minute)}:\${_two(now.second)} \${now.hour >= 12 ? 'م' : 'ص'}';
+    return Container(
+      color: T.bg,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        children: [
+          const SizedBox(height: 55),
+          const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('🌙', style: TextStyle(fontSize: 34)),
+            Text('✨', style: TextStyle(fontSize: 26)),
+          ]),
+          const SizedBox(height: 14),
+          Text(date, textAlign: TextAlign.center,
+              style: const TextStyle(color: T.muted, fontSize: 16)),
+          Text(time, textAlign: TextAlign.center,
+              style: const TextStyle(color: T.dark, fontSize: 48, fontWeight: FontWeight.bold)),
+          const Text('الوقت المتبقي لـ المغرب:', textAlign: TextAlign.center,
+              style: TextStyle(color: T.muted, fontSize: 13)),
+          const Text('00:42:18', textAlign: TextAlign.center,
+              style: TextStyle(color: T.gold, fontSize: 60, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 25),
+          ...List.generate(prayerNames.length, (i) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Material(
+              color: i == 4 ? T.gold : T.card.withValues(alpha: .85),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _showPrayerCalendar(context, prayerNames[i]),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Text('\${prayerTimes[i]} \${i < 2 ? 'ص' : 'م'}',
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(color: T.dark, fontSize: 20)),
+                    Text(prayerNames[i],
+                        style: const TextStyle(color: T.dark, fontSize: 20, fontWeight: FontWeight.bold)),
+                  ]),
+                ),
+              ),
+            ),
+          )),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  void _showPrayerCalendar(BuildContext context, String prayer) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تقويم صلاة $prayer — شاشة التقويم الأصلية قيد النقل')),
+    );
+  }
+
+  String _two(int n) => n.toString().padLeft(2, '0');
+  String _weekday(int d) => const ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'][d-1];
+  String _month(int m) => const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][m-1];
+}
+
 class Month extends StatelessWidget {
  const Month({super.key});
  @override Widget build(BuildContext c)=>Pg('جدول مواقيت الشهر','عرض الشهر • المواقيت الستة',Icons.calendar_month,[
