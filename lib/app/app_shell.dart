@@ -101,8 +101,13 @@ class _HomeState extends State<Home> {
   String _month(int m) => const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][m-1];
 }
 
-class Month extends StatelessWidget {
+class Month extends StatefulWidget {
  const Month({super.key});
+ @override State<Month> createState()=>_MonthState();
+}
+class _MonthState extends State<Month>{
+ LocalPrayerTimetable? timetable;
+ @override void initState(){super.initState();LocalPrayerTimetable.load().then((v){if(mounted)setState(()=>timetable=v);});}
  @override Widget build(BuildContext c)=>Pg('جدول مواقيت الشهر','عرض الشهر • المواقيت الستة',Icons.calendar_month,[
   const CardX(Text('الشهر الحالي • مواقيت الأيام الستة')),
   SingleChildScrollView(scrollDirection:Axis.horizontal,child:DataTable(
