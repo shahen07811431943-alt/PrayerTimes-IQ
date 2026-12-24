@@ -12,10 +12,20 @@ permissions:
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Diagnose runner and repository
+        shell: bash
+        run: |
+          set -euxo pipefail
+          pwd
+          git status --short
+          git ls-files
+          java -version
+          df -h
 
       - name: Install Flutter stable
         uses: subosito/flutter-action@v2
@@ -23,27 +33,66 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Verify Flutter installation
+        shell: bash
+        run: |
+          set -euxo pipefail
+          flutter --version
+          flutter doctor -v
+
       - name: Generate Android platform project
-        run: flutter create --platforms=android --project-name prayer_times_iq .
+        shell: bash
+        run: |
+          set -euxo pipefail
+          flutter create --platforms=android --project-name prayer_times_iq --org com.prayertimes.iq .
 
       - name: Resolve packages
-        run: flutter pub get
+        shell: bash
+        run: |
+          set -euxo pipefail
+          flutter pub get
+
+      - name: Validate bundled timetable asset
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -s assets/quraj_prayer_times_366.json.gz.b64
+          file assets/quraj_prayer_times_366.json.gz.b64
+          git status --short
 
       - name: Build debug APK
-        id: build-apk
-        run: flutter build apk --debug
+        shell: bash
+        run: |
+          set -euxo pipefail
+          flutter build apk --debug --verbose
+
+      - name: Verify APK exists and is non-empty
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          ls -lh build/app/outputs/flutter-apk/app-debug.apk
+          file build/app/outputs/flutter-apk/app-debug.apk
 
       - name: Format Dart
-        run: dart format lib test
+        shell: bash
+        run: |
+          set -euxo pipefail
+          dart format lib test
 
       - name: Analyze Dart
-        run: flutter analyze
+        shell: bash
+        run: |
+          set -euxo pipefail
+          flutter analyze
 
       - name: Run tests
-        run: flutter test
+        shell: bash
+        run: |
+          set -euxo pipefail
+          flutter test
 
       - name: Upload APK
-        if: steps.build-apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: prayer-times-iq-debug-apk
