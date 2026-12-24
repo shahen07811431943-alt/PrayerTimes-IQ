@@ -108,3 +108,13 @@
 - [ ] Run pub get, format, analyze, and tests in GitHub Actions; verify green run before marking tested.
 - [ ] Add schema migration path for version 2+ and tests before changing schema.
 - [ ] Convert compressed bundled dataset from legacy integer rows to HH:mm JSON records; remove transitional legacy reader after migration.
+
+
+## مرحلة الواجهات الكاملة — 2026-12-24
+- [x] إضافة shell عربي RTL بأربع وجهات تنقل: الرئيسية، الأقسام، الأدوات، الإعدادات.
+- [x] تصميم لوحة الرئيسية ومواقيت اليوم والوصول السريع وحالة offline.
+- [x] إضافة كتالوج صفحات مستقل لكل من المواقيت، الحساب والموقع، الأذان، القرآن، الأذكار، القبلة، التقويم، رمضان والصيام، الحج والعمرة، المساجد، السفر، المسبحة والزكاة، البحث والمفضلة، والتنزيلات.
+- [x] إضافة صفحات تفاصيل تصميمية قابلة للتنقل لكل قسم، وصفحات الأدوات والإعدادات والمظهر والخصوصية.
+- [x] تحديث اختبار الواجهة لاختبار RTL والتنقل وفتح صفحة القسم.
+- [ ] تشغيل Flutter analyze/test/build والتحقق من نجاح CI بعد هذه التغييرات.
+- [ ] المرحلة التالية: توصيل كل صفحة بمصادر البيانات الفعلية والتخزين والمحرك والصلاحيات والخدمات؛ لا تعتبر هذه الشاشات ميزات وظيفية بعد.
