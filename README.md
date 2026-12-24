@@ -21,3 +21,10 @@ Prayer-time model fields use integer minutes since midnight (00:00–23:59). `HH
 
 ## Time format correction
 The user explicitly rejected minute-of-day storage. The required timetable/model representation is 24-hour `HH:mm` directly (e.g. `05:50`, `14:50`, `17:06`), with alarms using full 24-hour time to distinguish 11:00 from 23:00. The current compact dataset and Dart model still need coordinated conversion; see the handoff and decisions log. Do not claim this conversion is complete.
+
+
+## Time format (accepted requirement)
+- Canonical timetable/database/domain values must be 24-hour HH:mm strings (e.g. 05:50, 14:30, 23:00), not minute-of-day integers.
+- User-facing time fields should display/input 12-hour time with explicit ص/م. Conversion is presentation-only and must round-trip without changing stored values.
+- The currently bundled compact asset and Dart loader still use minute-of-day integers; this requirement is documented but implementation is pending. Do not claim it is completed.
+- The 366-row PDF-derived dataset needs full visual comparison against the source and confirmation of evening-hour interpretation before any accuracy/authority claim.
