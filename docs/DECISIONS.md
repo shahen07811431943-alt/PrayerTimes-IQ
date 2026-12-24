@@ -24,3 +24,4 @@
 
 ## Log
 2026-12-24: تأسيس المستودع والوثائق الشاملة وhandoff. حالة التنفيذ: planning/docs only، لا app code ولا dataset.
+2026-12-24: أضيفت ملفات Flutter الأولية (pubspec، lint، main، Material 3 shell عربي RTL، smoke test) وGitHub Actions CI workflow. لم يُشغّل Flutter محليًا أو workflow بعد؛ لا توجد ميزة صلاة/محتوى مكتملة. حالة التنفيذ: foundation in progress.
