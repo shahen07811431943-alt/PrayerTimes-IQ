@@ -36,3 +36,10 @@ lib/app, core, domain, data, features; test; integration_test; assets; android; 
 
 ## البداية العملية
 استلام/وصف ملف الرصد، تحديد الموقع والمرجع وطريقة الحساب، تحديد المحتوى المرخص، ثم تأسيس Flutter/CI/RTL، بناء engine واختباره، بعد ذلك المنبهات والميزات الإسلامية حسب roadmap.
+
+
+## آخر تقدم — 2026-12-24
+- نموذج `LocalPrayerTimetableEntry` صار يخزن مواقيت الصلاة كحقول `int` بالدقائق منذ منتصف الليل (`fajrMinutes` وغيرها)، مع getters `HH:mm` للعرض فقط.
+- تم تحديث `test/data/local_prayer_timetable_test.dart` لتغطية قيم 1 يناير و29 فبراير، تنسيق 24 ساعة، وحدود الدقائق غير الصالحة.
+- commits: loader `5ba4564dd167d4e8a1334071d73662f81fe94069`; test `937cf2fa61a683041491373847ec714584042cc1`.
+- لم يتم تشغيل Flutter analyze/test؛ لا تعتبر هذه الاختبارات ناجحة بعد. المهمة التالية: تشغيل CI/تشخيص فشله، ثم تكملة أساس التطبيق (scaffold Android/iOS، navigation، DB/migrations) حسب ROADMAP. بيانات PDF لا تزال بحاجة مراجعة بصرية كاملة ومعلومات السنة/المنطقة الزمنية/المصدر.
