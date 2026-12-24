@@ -54,3 +54,12 @@ lib/app, core, domain, data, features; test; integration_test; assets; android; 
 - التحويل UI-only مع round-trip checks، والتحقق من hour 00–23 وminute 00–59. أمثلة 00:15→12:15 ص، 12:00→12:00 م، 14:30→02:30 م، 23:00→11:00 م.
 - لا تزال asset/model الحاليان أعداد minute-of-day. التنفيذ الحقيقي يجب أن يغير كل الطبقات والاختبارات معًا ويشغل Flutter/CI قبل إعلان الإنجاز.
 - تدقيق الدقة يعني مراجعة جميع 366 قيمة/يوم مقابل PDF الأصلي وتأكيد تفسير AM/PM؛ structural validation وحده غير كافٍ. السنة/timezone/المصدر/الطريقة لا تزال غير معروفة، فلا ادعاء بدقة فلكية أو اعتماد رسمي.
+
+
+## تقدم برمجي جديد — نموذج مواقيت 24h وشاشة عرض 12h
+- `lib/data/local_prayer_timetable.dart`: model fields أصبحت Strings `HH:mm`، يدعم `from24HourRow`، ويقرأ legacy compact integer rows مع تحويل مباشر إلى HH:mm عند ingestion.
+- `lib/data/prayer_time_format.dart`: strict 24-hour parsing، تحويل UI إلى 12-hour مع ص/م، وإعادة تحويل 12-hour إلى canonical 24-hour.
+- `test/data/local_prayer_timetable_test.dart`: أضيفت اختبارات تحميل 366 يومًا، قيم أول يناير/29 فبراير، invalid HH:mm، round-trip boundaries، وnative 24h row.
+- `lib/app/prayer_times_iq_app.dart`: شاشة فعلية تقرأ timetable اليوم وتعرض الأوقات 12h ص/م بدل placeholder.
+- commits لهذه الملفات: `d3b6d6d84ec727f865492eb781619184b8e4999d`, `40c147aaa2780f01752a61bc89852e5f8d5e0653`, `0ada03fbee2fccc6c6bfeed7b9902fefbd6e2fbd`, `51b3ff2536bd15c8373ecb6d08b01897f0cd9c6d`.
+- لم يتم تشغيل Flutter analyze/test، ولم يتغير asset المضغوط نفسه بعد (ما زال legacy integers)، ولا يوجد تدقيق بصري كامل لـPDF. الخطوة التالية: تحديث asset/schema ثم DB foundation/migrations وCI diagnosis.
