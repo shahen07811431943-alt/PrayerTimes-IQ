@@ -28,3 +28,10 @@ The user explicitly rejected minute-of-day storage. The required timetable/model
 - User-facing time fields should display/input 12-hour time with explicit ص/م. Conversion is presentation-only and must round-trip without changing stored values.
 - The currently bundled compact asset and Dart loader still use minute-of-day integers; this requirement is documented but implementation is pending. Do not claim it is completed.
 - The 366-row PDF-derived dataset needs full visual comparison against the source and confirmation of evening-hour interpretation before any accuracy/authority claim.
+
+
+## أول تنفيذ برمجي لمواقيت الصلاة
+- شاشة يومية تقرأ جدول قراچ المحلي وتعرض الأوقات 12 ساعة مع ص/م.
+- نموذج Dart يحمل القيم canonical كـ24-hour HH:mm strings، ويحتوي validator/formatter وround-trip conversion.
+- loader يدعم حاليًا asset القديم المضغوط بالأعداد عبر تحويله إلى HH:mm أثناء التحميل. لم يُحوّل asset نفسه بعد إلى HH:mm.
+- الاختبارات مكتوبة لكنها لم تُشغّل بعد بسبب عدم توفر Flutter SDK في بيئة التنفيذ؛ دقة جدول PDF لم تُراجع بصريًا كاملة ولا تزال غير معتمدة.
