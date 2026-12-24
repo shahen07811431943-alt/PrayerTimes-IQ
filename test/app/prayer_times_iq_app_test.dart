@@ -13,10 +13,16 @@ void main() {
     await tester.pumpWidget(const PrayerTimesIqApp());
     await pumpAppFrame(tester);
 
-    // Assert the actual home content rather than labels not present in this UI.
     expect(find.textContaining('الوقت المتبقي لـ'), findsOneWidget);
     expect(find.text('الفجر'), findsOneWidget);
+    // The final prayer row is below the initial viewport in the test device.
+    await tester.scrollUntilVisible(
+      find.text('العشاء'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('العشاء'), findsOneWidget);
+
     for (final label in ['الرئيسية', 'الشهر', 'الأذكار', 'القبلة', 'الإعدادات']) {
       expect(find.text(label), findsOneWidget);
     }
@@ -38,10 +44,11 @@ void main() {
     expect(find.text('عرض الشهر • المواقيت الستة'), findsOneWidget);
 
     await tester.tap(find.text('الأذكار'));
-    await pumpAppFrame(tester);
-    // The original imported dataset names this section "أذكار الصباح والمساء".
-    await tester.pump(const Duration(milliseconds: 300));
+    // Allow the two bundled JSON assets to load before checking the screen.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
     expect(find.text('الأذكار والأدعية'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsWidgets);
     expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 
     await tester.tap(find.text('القبلة'));
