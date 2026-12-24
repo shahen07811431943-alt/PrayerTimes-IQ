@@ -22,3 +22,9 @@
 - 366 rows extracted; each month has the expected number of rows; days are continuous 1..month length.
 - Each of the six fields has a legal 24-hour time after PM interpretation.
 - These structural checks do not confirm OCR fidelity, source authority, or astronomical/religious accuracy. Human comparison against all PDF page images and an independent local authority/source is still required before public production use.
+
+
+## قرار التخزين والعرض — التنفيذ قيد الانتظار
+- المعيار المستهدف: أوقات البيانات المخزنة تكون 24-hour HH:mm strings مباشرة. واجهة التطبيق تعرض 12-hour مع ص/م فقط.
+- الـasset الحالي ما زال compact integer minute-of-day؛ لذلك لا يمثل بعد schema التخزين النهائي المطلوب، ولا يجوز وصفه بأنه متوافق مع القرار الجديد.
+- التحقق الحالي بنيوي (366 صفًا/تواريخ/قيم قانونية) فقط، وليس مراجعة بصرية كاملة لكل صف. يجب إجراء comparison شامل PDF→dataset وإثبات القيم وتأكيد تفسير PM قبل اعتبار الجدول دقيقًا أو معتمدًا.
