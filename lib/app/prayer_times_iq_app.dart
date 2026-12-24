@@ -23,10 +23,6 @@ class PrayerTimesIqApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: seedColor),
         scaffoldBackgroundColor: const Color(0xFFF7F8F5),
         appBarTheme: const AppBarTheme(centerTitle: true),
-        cardTheme: const CardTheme(
-          elevation: 0,
-          margin: EdgeInsets.zero,
-        ),
       ),
       home: const ProjectFoundationScreen(),
     );
@@ -39,9 +35,7 @@ class ProjectFoundationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('PrayerTimes-IQ'),
-      ),
+      appBar: AppBar(title: const Text('PrayerTimes-IQ')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: const [
