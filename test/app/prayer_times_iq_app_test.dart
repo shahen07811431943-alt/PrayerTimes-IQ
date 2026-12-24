@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times_iq/app/prayer_times_iq_app.dart';
 
@@ -50,10 +53,15 @@ void main() {
     expect(find.text('الأذكار والأدعية'), findsOneWidget);
     // The first azkar card follows a large category list and may be below
     // the viewport; scroll it into view before asserting its content.
+    final azkarScrollable = find.ancestor(
+      of: find.text('الأذكار والأدعية'),
+      matching: find.byType(Scrollable),
+    );
+    expect(azkarScrollable, findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('أذكار الصباح والمساء'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: azkarScrollable,
     );
     expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 
