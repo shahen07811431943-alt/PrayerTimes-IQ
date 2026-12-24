@@ -97,3 +97,14 @@
 - [ ] تشغيل Flutter analyze/test وCI والتحقق من النتيجة؛ غير مثبت حتى الآن.
 - [ ] مطابقة الـ366 سجلًا بصريًا مع PDF وتأكيد AM/PM قبل وصف البيانات بالدقة.
 - ملاحظة: model صار 24h string canonical، لكن asset ما زال مضغوطًا بصيغة الأعداد القديمة ويُحوّل loader عند القراءة. هذه خطوة انتقالية وليست التغيير النهائي لقاعدة البيانات/asset.
+
+
+## SQLite foundation — 2026-12-24 (implemented, not yet verified by CI)
+- [x] Add sqflite and sqflite_common_ffi dependencies.
+- [x] Add version-1 local schema for saved locations, prayer-time cache, and per-prayer alarm preferences.
+- [x] Store all six timetable values as TEXT canonical 24-hour HH:mm; SQL CHECK constraints validate format and hour range.
+- [x] Add repository methods to validate and upsert timetable entries and retrieve by location/date/source.
+- [x] Add SQLite FFI tests for save/read and invalid time rejection.
+- [ ] Run pub get, format, analyze, and tests in GitHub Actions; verify green run before marking tested.
+- [ ] Add schema migration path for version 2+ and tests before changing schema.
+- [ ] Convert compressed bundled dataset from legacy integer rows to HH:mm JSON records; remove transitional legacy reader after migration.
