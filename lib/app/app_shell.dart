@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/local_prayer_timetable.dart';
 import 'azkar_screen.dart';
 class AppShell extends StatefulWidget{const AppShell({super.key});@override State<AppShell> createState()=>_AppState();}
@@ -177,6 +178,9 @@ class Settings extends StatefulWidget{const Settings({super.key});@override Stat
 class _SettingsState extends State<Settings> {
   bool fajr=true,all=true,vibrate=true,silent=false,gps=false;
   double brightness=.7;
+  @override void initState(){super.initState();_restoreSettings();}
+  Future<void> _restoreSettings()async{final p=await SharedPreferences.getInstance();if(!mounted)return;setState((){fajr=p.getBool('settings_fajr')??true;all=p.getBool('settings_all_prayers')??true;vibrate=p.getBool('settings_vibrate')??true;silent=p.getBool('settings_silent')??false;gps=p.getBool('settings_gps')??false;brightness=p.getDouble('settings_brightness')??.7;});}
+  Future<void> _saveSetting(String key,Object value)async{final p=await SharedPreferences.getInstance();if(value is bool)await p.setBool(key,value);else if(value is double)await p.setDouble(key,value);}
   Widget sw(String t,String d,bool v,ValueChanged<bool> cb)=>Row(children:[
     Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(t,style:const TextStyle(fontWeight:FontWeight.bold,color:T.dark)),
@@ -188,19 +192,19 @@ class _SettingsState extends State<Settings> {
   Widget build(BuildContext c)=>Pg('إعدادات مواقيتي','الأذان • الموقع • التخصيص',Icons.settings,[
     const H('إعدادات الأذان'),
     CardX(Column(children:[
-      sw('أذان الفجر','تنبيه منفصل',fajr,(x)=>setState(()=>fajr=x)),
+      sw('أذان الفجر','تنبيه منفصل',fajr,(x){setState(()=>fajr=x);_saveSetting('settings_fajr',x);}),
       const Divider(),
-      sw('بقية الصلوات','تشغيل تنبيهات الصلاة',all,(x)=>setState(()=>all=x)),
+      sw('بقية الصلوات','تشغيل تنبيهات الصلاة',all,(x){setState(()=>all=x);_saveSetting('settings_all_prayers',x);}),
       const Divider(),
-      sw('الاهتزاز','اهتزاز عند التنبيه',vibrate,(x)=>setState(()=>vibrate=x)),
+      sw('الاهتزاز','اهتزاز عند التنبيه',vibrate,(x){setState(()=>vibrate=x);_saveSetting('settings_vibrate',x);}),
       const Divider(),
-      sw('الصامت التلقائي','كتم الصوت وقت الصلاة',silent,(x)=>setState(()=>silent=x)),
+      sw('الصامت التلقائي','كتم الصوت وقت الصلاة',silent,(x){setState(()=>silent=x);_saveSetting('settings_silent',x);}),
       const ListTile(title:Text('اختيار المؤذن'),subtitle:Text('حمادي عبد الله'),trailing:Icon(Icons.music_note,color:T.gold))
     ])),
     const SizedBox(height:14),
     const H('الموقع والحساب'),
     CardX(Column(children:[
-      sw('GPS','موقع الجهاز بعد الإذن',gps,(x)=>setState(()=>gps=x)),
+      sw('GPS','موقع الجهاز بعد الإذن',gps,(x){setState(()=>gps=x);_saveSetting('settings_gps',x);}),
       const ListTile(title:Text('الموقع اليدوي'),subtitle:Text('خط العرض والطول والارتفاع'),trailing:Icon(Icons.location_on,color:T.gold)),
       const ListTile(title:Text('طريقة الحساب'),subtitle:Text('الزاوية والتصحيح المحلي'),trailing:Icon(Icons.calculate,color:T.gold)),
       const ListTile(title:Text('مذهب العصر'),subtitle:Text('قياسي أو حنفي'),trailing:Icon(Icons.tune,color:T.gold))
@@ -209,7 +213,7 @@ class _SettingsState extends State<Settings> {
     const H('سطوع الشاشة'),
     CardX(Column(children:[
       Row(children:[const Text('السطوع'),const Spacer(),Text(brightness.toStringAsFixed(1),style:const TextStyle(color:T.gold))]),
-      Slider(value:brightness,onChanged:(x)=>setState(()=>brightness=x),activeColor:T.gold)
+      Slider(value:brightness,onChanged:(x){setState(()=>brightness=x);_saveSetting('settings_brightness',x);},activeColor:T.gold)
     ])),
     const H('التطبيق والخصوصية'),
     const CardX(Column(children:[
