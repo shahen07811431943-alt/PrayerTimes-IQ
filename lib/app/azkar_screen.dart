@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _bg=Color(0xFFF5EDD8),_gold=Color(0xFF8A6A2F),_dark=Color(0xFF3B2D1A),_sub=Color(0x993B2D1A),_faint=Color(0x593B2D1A),_card=Colors.white,_main=Color(0xFF1A0800),_source=Color(0xFF8B5A2B),_fav=Color(0xFFF5C518);
 const _intro='''إنَّ الحمد لله، نحمده ونستعينه ونستغفره ونعوذ بالله من شرور أنفسنا، ومن سيئات أعمالنا، من يهده الله فلا مضلَّ له، ومن يضلل فلا هادي له. وأشهد أن لا إله إلا الله وحده لا شريك له وأشهد أن محمداً عبده ورسوله.
@@ -22,9 +23,9 @@ class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azka
 class _AzkarState extends State<Azkar>{
  List<Map<String,dynamic>> contents=[],supps=[];Set<String> favorites={};int? category;Map<String,dynamic>? content;bool searching=false,loading=true;String query='';
  @override void initState(){super.initState();_load();}
- Future<void> _load()async{try{contents=(jsonDecode(await rootBundle.loadString('assets/moakete/contents.json')) as List).cast<Map<String,dynamic>>();supps=(jsonDecode(await rootBundle.loadString('assets/moakete/supplications.json')) as List).cast<Map<String,dynamic>>();}catch(e){debugPrint('Azkar assets: $e');}if(mounted)setState(()=>loading=false);}
+ Future<void> _load()async{try{contents=(jsonDecode(await rootBundle.loadString('assets/moakete/contents.json')) as List).cast<Map<String,dynamic>>();supps=(jsonDecode(await rootBundle.loadString('assets/moakete/supplications.json')) as List).cast<Map<String,dynamic>>();final prefs=await SharedPreferences.getInstance();favorites=prefs.getStringList('moakete_azkar_favorites')?.toSet()??{};}catch(e){debugPrint('Azkar assets/preferences: $e');}if(mounted)setState(()=>loading=false);}
  String key(Map s)=>'${s['contentId']}_${s['id']}';
- void toggle(Map s){setState(()=>favorites.contains(key(s))?favorites.remove(key(s)):favorites.add(key(s)));}
+ Future<void> toggle(Map s)async{setState(()=>favorites.contains(key(s))?favorites.remove(key(s)):favorites.add(key(s)));final prefs=await SharedPreferences.getInstance();await prefs.setStringList('moakete_azkar_favorites',favorites.toList());}
  List<Map<String,dynamic>> get filteredContents {if(category==-1)return contents;if(category==-3){final ids=supps.where((s)=>favorites.contains(key(s))).map((s)=>s['contentId']).toSet();return contents.where((c)=>ids.contains(c['id'])).toList();}return contents.where((c)=>c['categoryId']==category).toList();}
  List<Map<String,dynamic>> get listSupps=>content==null?[]:supps.where((s)=>s['contentId']==content!['id']).toList();
  Widget bar(String title,{VoidCallback? back,Widget? action})=>Column(children:[const SizedBox(height:35),SizedBox(height:56,child:Row(children:[IconButton(onPressed:back??()=>setState(()=>category=null),icon:const Icon(Icons.arrow_back,color:_dark)),Expanded(child:Text(title.replaceAll('\n',' '),style:const TextStyle(color:_dark,fontWeight:FontWeight.bold,fontSize:18))),if(action!=null)action]),),Divider(height:1,color:_dark.withValues(alpha:.08))]);
