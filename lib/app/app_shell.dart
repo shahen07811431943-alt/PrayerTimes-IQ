@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/local_prayer_timetable.dart';
+import 'azkar_screen.dart';
 class AppShell extends StatefulWidget{const AppShell({super.key});@override State<AppShell> createState()=>_AppState();}
 class _AppState extends State<AppShell>{int tab=0;final p=const [Home(),Month(),Azkar(),Qibla(),Settings()];@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:T.bg,body:SafeArea(child:IndexedStack(index:tab,children:p)),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),backgroundColor:T.card,destinations:const [NavigationDestination(icon:Icon(Icons.home),label:'الرئيسية'),NavigationDestination(icon:Icon(Icons.calendar_month),label:'الشهر'),NavigationDestination(icon:Icon(Icons.auto_awesome),label:'الأذكار'),NavigationDestination(icon:Icon(Icons.explore),label:'القبلة'),NavigationDestination(icon:Icon(Icons.settings),label:'الإعدادات')])));}
 class T{static const bg=Color(0xFFF5EDD8),card=Colors.white,dark=Color(0xFF3B2D1A),gold=Color(0xFF8A6A2F),muted=Color(0x993B2D1A),green=Color(0xFF4CAF50);}
