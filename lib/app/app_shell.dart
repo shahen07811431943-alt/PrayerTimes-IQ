@@ -132,9 +132,28 @@ class _HomeState extends State<Home> {
   }
 
   void _showPrayerCalendar(BuildContext context, String prayer) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تقويم صلاة $prayer — شاشة التقويم الأصلية قيد النقل')),
-    );
+    final index = prayerNames.indexOf(prayer);
+    final monthDays = DateTime(now.year, now.month + 1, 0).day;
+    showDialog<void>(context: context, builder: (dialogContext) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: AlertDialog(
+        backgroundColor: T.bg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('تقويم صلاة $prayer', style: const TextStyle(color: T.dark, fontWeight: FontWeight.w900)),
+        content: SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('${_month(now.month)} ${now.year} • وقت اليوم ${currentTimes[index]}', style: const TextStyle(color: T.gold, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          Flexible(child: ListView.builder(shrinkWrap: true, itemCount: monthDays, itemBuilder: (_, dayIndex) {
+            final day = dayIndex + 1;
+            final dayTimes = timetable?.forMonthDay(now.month, day)?.prayerTimes;
+            final value = dayTimes != null && index < dayTimes.length ? dayTimes[index] : '--:--';
+            final isToday = day == now.day;
+            return Container(margin: const EdgeInsets.only(bottom: 4), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: isToday ? T.gold.withValues(alpha: .16) : Colors.white, borderRadius: BorderRadius.circular(10)), child: Row(children: [Text('اليوم $day', style: TextStyle(color: T.dark, fontWeight: isToday ? FontWeight.bold : FontWeight.normal)), const Spacer(), Text(value, textDirection: TextDirection.ltr, style: const TextStyle(color: T.dark, fontWeight: FontWeight.bold))]));
+          })),
+        ])),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق', style: TextStyle(color: T.gold)))],
+      ),
+    ));
   }
 
   String _two(int n) => n.toString().padLeft(2, '0');
