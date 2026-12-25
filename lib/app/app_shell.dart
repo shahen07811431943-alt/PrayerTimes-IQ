@@ -5,7 +5,55 @@ import 'package:flutter/material.dart';
 import '../data/local_prayer_timetable.dart';
 import 'azkar_screen.dart';
 class AppShell extends StatefulWidget{const AppShell({super.key});@override State<AppShell> createState()=>_AppState();}
-class _AppState extends State<AppShell>{int tab=0;final p=const [Home(),Azkar(),Qibla(),Month(),Settings()];@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:T.bg,body:SafeArea(child:IndexedStack(index:tab,children:p)),bottomNavigationBar:NavigationBarTheme(data:NavigationBarThemeData(height:82,backgroundColor:Colors.white,indicatorColor:T.gold,labelTextStyle:WidgetStateProperty.resolveWith((states)=>TextStyle(fontSize:11,fontWeight:states.contains(WidgetState.selected)?FontWeight.w700:FontWeight.w400,color:states.contains(WidgetState.selected)?T.gold:const Color(0xFF77766F))),iconTheme:WidgetStateProperty.resolveWith((states)=>IconThemeData(size:22,color:states.contains(WidgetState.selected)?Colors.white:const Color(0xFF77766F)))),child:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const [NavigationDestination(icon:Icon(Icons.home),label:'الرئيسية'),NavigationDestination(icon:Icon(Icons.menu_book),label:'الأذكار'),NavigationDestination(icon:Icon(Icons.explore),label:'القبلة'),NavigationDestination(icon:Icon(Icons.calendar_month),label:'الشهر'),NavigationDestination(icon:Icon(Icons.settings),label:'الإعدادات')])));}
+class _AppState extends State<AppShell> {
+  int tab = 0;
+  final List<Widget> pages = const [Home(), Azkar(), Qibla(), Month(), Settings()];
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: T.bg,
+        body: SafeArea(child: IndexedStack(index: tab, children: pages)),
+        bottomNavigationBar: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            height: 82,
+            backgroundColor: Colors.white,
+            indicatorColor: T.gold,
+            labelTextStyle: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                color: selected ? T.gold : const Color(0xFF77766F),
+              );
+            }),
+            iconTheme: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return IconThemeData(
+                size: 22,
+                color: selected ? Colors.white : const Color(0xFF77766F),
+              );
+            }),
+          ),
+          child: NavigationBar(
+            selectedIndex: tab,
+            onDestinationSelected: (value) => setState(() => tab = value),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home), label: 'الرئيسية'),
+              NavigationDestination(icon: Icon(Icons.menu_book), label: 'الأذكار'),
+              NavigationDestination(icon: Icon(Icons.explore), label: 'القبلة'),
+              NavigationDestination(icon: Icon(Icons.calendar_month), label: 'الشهر'),
+              NavigationDestination(icon: Icon(Icons.settings), label: 'الإعدادات'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class T{static const bg=Color(0xFFF5EDD8),card=Colors.white,dark=Color(0xFF3B2D1A),gold=Color(0xFF8A6A2F),muted=Color(0x993B2D1A),green=Color(0xFF4CAF50);}
 class Pg extends StatelessWidget{const Pg(this.title,this.sub,this.icon,this.children,{super.key});final String title,sub;final IconData icon;final List<Widget> children;@override Widget build(BuildContext c)=>ListView(padding:const EdgeInsets.all(16),children:[Row(children:[Container(width:44,height:44,decoration:BoxDecoration(color:T.gold,borderRadius:BorderRadius.circular(14)),child:Icon(icon,color:Colors.white)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:T.dark)),Text(sub,style:const TextStyle(fontSize:12,color:T.muted))]))]),const SizedBox(height:18),...children]);}
 class CardX extends StatelessWidget{const CardX(this.child,{super.key});final Widget child;@override Widget build(BuildContext c)=>Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:T.card,borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFE8DDC7))),child:child);}
