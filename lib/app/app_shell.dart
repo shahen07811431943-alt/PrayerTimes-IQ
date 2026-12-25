@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/local_prayer_timetable.dart';
 import 'azkar_screen.dart';
 class AppShell extends StatefulWidget{const AppShell({super.key});@override State<AppShell> createState()=>_AppState();}
-class _AppState extends State<AppShell>{int tab=0;final p=const [Home(),Month(),Azkar(),Qibla(),Settings()];@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:T.bg,body:SafeArea(child:IndexedStack(index:tab,children:p)),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),backgroundColor:T.card,destinations:const [NavigationDestination(icon:Icon(Icons.home),label:'الرئيسية'),NavigationDestination(icon:Icon(Icons.calendar_month),label:'الشهر'),NavigationDestination(icon:Icon(Icons.auto_awesome),label:'الأذكار'),NavigationDestination(icon:Icon(Icons.explore),label:'القبلة'),NavigationDestination(icon:Icon(Icons.settings),label:'الإعدادات')])));}
+class _AppState extends State<AppShell>{int tab=0;final p=const [Home(),Azkar(),Qibla(),Month(),Settings()];@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:T.bg,body:SafeArea(child:IndexedStack(index:tab,children:p)),bottomNavigationBar:NavigationBarTheme(data:NavigationBarThemeData(height:82,backgroundColor:Colors.white,indicatorColor:T.gold,labelTextStyle:WidgetStateProperty.resolveWith((states)=>TextStyle(fontSize:11,fontWeight:states.contains(WidgetState.selected)?FontWeight.w700:FontWeight.w400,color:states.contains(WidgetState.selected)?T.gold:const Color(0xFF77766F))),iconTheme:WidgetStateProperty.resolveWith((states)=>IconThemeData(size:22,color:states.contains(WidgetState.selected)?Colors.white:const Color(0xFF77766F)))),child:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const [NavigationDestination(icon:Icon(Icons.home),label:'الرئيسية'),NavigationDestination(icon:Icon(Icons.menu_book),label:'الأذكار'),NavigationDestination(icon:Icon(Icons.explore),label:'القبلة'),NavigationDestination(icon:Icon(Icons.calendar_month),label:'الشهر'),NavigationDestination(icon:Icon(Icons.settings),label:'الإعدادات')])));}
 class T{static const bg=Color(0xFFF5EDD8),card=Colors.white,dark=Color(0xFF3B2D1A),gold=Color(0xFF8A6A2F),muted=Color(0x993B2D1A),green=Color(0xFF4CAF50);}
 class Pg extends StatelessWidget{const Pg(this.title,this.sub,this.icon,this.children,{super.key});final String title,sub;final IconData icon;final List<Widget> children;@override Widget build(BuildContext c)=>ListView(padding:const EdgeInsets.all(16),children:[Row(children:[Container(width:44,height:44,decoration:BoxDecoration(color:T.gold,borderRadius:BorderRadius.circular(14)),child:Icon(icon,color:Colors.white)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:T.dark)),Text(sub,style:const TextStyle(fontSize:12,color:T.muted))]))]),const SizedBox(height:18),...children]);}
 class CardX extends StatelessWidget{const CardX(this.child,{super.key});final Widget child;@override Widget build(BuildContext c)=>Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:T.card,borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFFE8DDC7))),child:child);}
@@ -92,7 +92,6 @@ class _HomeState extends State<Home> {
   String _weekday(int d) => const ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'][d-1];
   String _month(int m) => const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][m-1];
 }
-
 class Month extends StatefulWidget {
  const Month({super.key});
  @override State<Month> createState()=>_MonthState();
@@ -112,7 +111,8 @@ class _MonthState extends State<Month>{
   const CardX(Text('الجدول المحلي الأصلي • الوقت بصيغة 24 ساعة',style:TextStyle(color:T.muted)))
  ]);
 }
-class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}\nclass Qibla extends StatelessWidget {
+class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}
+class Qibla extends StatelessWidget {
   const Qibla({super.key});
   @override
   Widget build(BuildContext c) => Pg('اتجاه القبلة','البوصلة • زاوية الاتجاه',Icons.explore,[
