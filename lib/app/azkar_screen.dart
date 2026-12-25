@@ -40,4 +40,310 @@ class _AzkarState extends State<Azkar>{
  Widget _zikrCard(Map s){final parts=(s['parts'] as List).cast<Map<String,dynamic>>();final fav=favorites.contains(key(s));final hasMain=parts.any((p)=>p['type']=='main');return Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(16,14,16,10),decoration:BoxDecoration(color:_card.withValues(alpha:fav ? .85 : .60),borderRadius:BorderRadius.circular(14),border:Border.all(color:fav?_fav.withValues(alpha:.60):hasMain?_gold.withValues(alpha:.30):_dark.withValues(alpha:.09),width:fav?1.5:hasMain?1:.5)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[for(int i=0;i<parts.length;i++)..._part(parts[i],i,parts),const SizedBox(height:8),Divider(height:1,color:_gold.withValues(alpha:.12)),Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>toggle(s),constraints:const BoxConstraints.tightFor(width:36,height:36),padding:EdgeInsets.zero,icon:Text(fav?'⭐':'☆',style:TextStyle(fontSize:20,color:fav?_fav:_faint))))]));}
  List<Widget> _part(Map p,int i,List<Map<String,dynamic>> all){final t=p['text'].toString().replaceAll('\r\n','\n').replaceAll('\r','\n').trim();switch(p['type']){case 'normal':return [Padding(padding:const EdgeInsets.only(bottom:6),child:Text(t,style:const TextStyle(color:_sub,fontSize:15,height:1.73),textAlign:TextAlign.justify))];case 'main':return [if(i>0&&all[i-1]['type']=='normal')Divider(color:_gold.withValues(alpha:.22),height:12),Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text(t,style:const TextStyle(color:_main,fontSize:20,fontWeight:FontWeight.bold,height:1.8),textAlign:TextAlign.justify))];case 'from':return [const SizedBox(height:6),Text(t,style:const TextStyle(color:_source,fontSize:13,fontWeight:FontWeight.w500),textAlign:TextAlign.end)];default:return [Text(t,style:const TextStyle(color:_dark))];}}
  Widget _search(){final results=query.trim().isEmpty?[]:supps.where((s){final title=contents.firstWhere((x)=>x['id']==s['contentId'],orElse:()=>{'title':''})['title'].toString();return (s['parts'] as List).any((p)=>p['text'].toString().toLowerCase().contains(query.toLowerCase()))||title.toLowerCase().contains(query.toLowerCase());}).toList();return Container(color:_bg,child:Column(children:[bar('',back:()=>setState(()=>{searching=false;query='';}),action:Expanded(child:TextField(autofocus:true,textDirection:TextDirection.rtl,controller:TextEditingController(text:query)..selection=TextSelection.collapsed(offset:query.length),onChanged:(v)=>setState(()=>query=v),decoration:InputDecoration(hintText:'ابحث في الأذكار...',filled:true,fillColor:_dark.withValues(alpha:.08),border:OutlineInputBorder(borderRadius:BorderRadius.circular(10),borderSide:BorderSide.none),contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:8)),style:const TextStyle(color:_dark,fontSize:15)))),Expanded(child:query.trim().isEmpty?const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text('🔍',style:TextStyle(fontSize:48)),SizedBox(height:14),Text('اكتب للبحث في نصوص الأذكار',style:TextStyle(color:_sub,fontSize:16))])):results.isEmpty?Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('😔',style:TextStyle(fontSize:48)),const SizedBox(height:14),Text('لا توجد نتائج لـ «$query»',style:const TextStyle(color:_sub,fontSize:15))])):ListView(padding:const EdgeInsets.all(14),children:[Text('نتائج البحث: ${results.length}',style:TextStyle(color:_gold.withValues(alpha:.7),fontSize:13),textAlign:TextAlign.end),for(final s in results)...[Padding(padding:const EdgeInsets.only(bottom:4,left:4),child:Text(contents.firstWhere((x)=>x['id']==s['contentId'],orElse:()=>{'title':''})['title'].toString(),style:const TextStyle(color:_gold,fontSize:12,fontWeight:FontWeight.bold))),Padding(padding:const EdgeInsets.only(bottom:10),child:_zikrCard(s))]]))]));}
+}  Widget bar(String title, {VoidCallback? back, Widget? action}) {
+    return Column(
+      children: [
+        const SizedBox(height: 35),
+        SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: back ?? () => setState(() => category = null),
+                icon: const Icon(Icons.arrow_back, color: _dark),
+              ),
+              Expanded(
+                child: Text(
+                  title.replaceAll('\\n', ' '),
+                  style: const TextStyle(color: _dark, fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+              ),
+              if (action != null) action,
+            ],
+          ),
+        ),
+        Divider(height: 1, color: _dark.withValues(alpha: .08)),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const ColoredBox(color: _bg, child: Center(child: CircularProgressIndicator(color: _gold)));
+    if (searching) return _search();
+    if (content != null) return _suppScreen();
+    if (category != null) return category == -2 ? _introScreen() : _contentsScreen();
+    return _categoriesScreen();
+  }
+
+  Widget _categoriesScreen() {
+    return Container(
+      color: _bg,
+      child: Column(
+        children: [
+          bar('الأذكار والأدعية',
+              back: () => Navigator.maybePop(context),
+              action: IconButton(onPressed: () => setState(() => searching = true), icon: const Icon(Icons.search, color: _dark))),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(14),
+              itemCount: _categories.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1,
+              ),
+              itemBuilder: (context, index) => _categoryCell(_categories[index]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _categoryCell(List categoryItem) {
+    final favCount = supps.where((item) => favorites.contains(key(item))).length;
+    return Material(
+      color: _card.withValues(alpha: .75),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => setState(() => category = categoryItem[0] as int),
+        child: Stack(
+          children: [
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(categoryItem[2] as String, style: const TextStyle(fontSize: 30)),
+                  const SizedBox(height: 4),
+                  Text(categoryItem[1] as String, textAlign: TextAlign.center,
+                      style: const TextStyle(color: _dark, fontSize: 11, fontWeight: FontWeight.w500, height: 1.35)),
+                ],
+              ),
+            ),
+            if (categoryItem[0] == -3 && favCount > 0)
+              Positioned(
+                top: 6, right: 6,
+                child: CircleAvatar(
+                  radius: 10, backgroundColor: _fav,
+                  child: Text('$favCount', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _introScreen() {
+    return Container(
+      color: _bg,
+      child: Column(
+        children: [
+          bar('مقدمة'),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: const Text(_intro, style: TextStyle(color: _dark, fontSize: 16, height: 1.75), textAlign: TextAlign.justify),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _contentsScreen() {
+    final title = _categories.firstWhere((item) => item[0] == category)[1] as String;
+    return Container(
+      color: _bg,
+      child: Column(
+        children: [
+          bar(title),
+          Expanded(
+            child: filteredContents.isEmpty
+                ? const Center(child: Text('لا توجد أذكار في هذا التصنيف', style: TextStyle(color: _sub)))
+                : ListView.separated(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: filteredContents.length,
+                    itemBuilder: (context, index) {
+                      final item = filteredContents[index];
+                      final related = supps.where((supp) => supp['contentId'] == item['id']).toList();
+                      final favoriteCount = related.where((supp) => favorites.contains(key(supp))).length;
+                      return Material(
+                        color: _card.withValues(alpha: .75),
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => setState(() => content = item),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: _gold.withValues(alpha: .18), width: .8),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(item['title'], style: const TextStyle(color: _dark, fontSize: 16, fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 4),
+                                      Text('${related.length} دعاء${favoriteCount > 0 ? ' · ⭐ $favoriteCount' : ''}', style: const TextStyle(color: _sub, fontSize: 12)),
+                                    ],
+                                  ),
+                                ),
+                                const Text('›', style: TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _suppScreen() {
+    return Stack(
+      children: [
+        Container(
+          color: _bg,
+          child: Column(
+            children: [
+              bar(content!['title'].toString()),
+              Expanded(
+                child: ListView.builder(
+                  controller: suppScroll,
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 80),
+                  itemCount: listSupps.length,
+                  itemBuilder: (context, index) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _zikrCard(listSupps[index]),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showSuppScrollTop)
+          Positioned(
+            bottom: 24, left: 0, right: 0,
+            child: Center(
+              child: FloatingActionButton.small(
+                backgroundColor: _gold, foregroundColor: Colors.white,
+                onPressed: () => suppScroll.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
+                child: const Icon(Icons.keyboard_arrow_up),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _zikrCard(Map supplication) {
+    final parts = (supplication['parts'] as List).cast<Map<String, dynamic>>();
+    final favorite = favorites.contains(key(supplication));
+    final hasMain = parts.any((part) => part['type'] == 'main');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      decoration: BoxDecoration(
+        color: _card.withValues(alpha: favorite ? .85 : .60),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: favorite ? _fav.withValues(alpha: .60) : hasMain ? _gold.withValues(alpha: .30) : _dark.withValues(alpha: .09),
+          width: favorite ? 1.5 : hasMain ? 1 : .5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int index = 0; index < parts.length; index++) ..._part(parts[index], index, parts),
+          const SizedBox(height: 8),
+          Divider(height: 1, color: _gold.withValues(alpha: .12)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              onPressed: () => toggle(supplication),
+              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+              padding: EdgeInsets.zero,
+              icon: Text(favorite ? '⭐' : '☆', style: TextStyle(fontSize: 20, color: favorite ? _fav : _faint)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _part(Map part, int index, List<Map<String, dynamic>> allParts) {
+    final text = part['text'].toString().replaceAll('\\r\\n', '\\n').replaceAll('\\r', '\\n').trim();
+    switch (part['type']) {
+      case 'normal':
+        return [Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(text, style: const TextStyle(color: _sub, fontSize: 15, height: 1.73), textAlign: TextAlign.justify))];
+      case 'main':
+        return [
+          if (index > 0 && allParts[index - 1]['type'] == 'normal') Divider(color: _gold.withValues(alpha: .22), height: 12),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(text, style: const TextStyle(color: _main, fontSize: 20, fontWeight: FontWeight.bold, height: 1.8), textAlign: TextAlign.justify)),
+        ];
+      case 'from':
+        return [const SizedBox(height: 6), Text(text, style: const TextStyle(color: _source, fontSize: 13, fontWeight: FontWeight.w500), textAlign: TextAlign.end)];
+      default:
+        return [Text(text, style: const TextStyle(color: _dark))];
+    }
+  }
+
+  Widget _search() {
+    final results = query.trim().isEmpty
+        ? <Map<String, dynamic>>[]
+        : supps.where((supp) {
+            final title = contents.firstWhere((item) => item['id'] == supp['contentId'], orElse: () => {'title': ''})['title'].toString();
+            return (supp['parts'] as List).any((part) => part['text'].toString().toLowerCase().contains(query.toLowerCase())) || title.toLowerCase().contains(query.toLowerCase());
+          }).toList();
+    return Container(
+      color: _bg,
+      child: Column(
+        children: [
+          bar(
+            '',
+            back: () => setState(() { searching = false; query = ''; }),
+            action: Expanded(
+              child: TextField(
+                autofocus: true,
+                textDirection: TextDirection.rtl,
+                controller: TextEditingController(text: query)..selection = TextSelection.collapsed(offset: query.length),
+                onChanged: (value) => setState(() => query = value),
+                decoration: InputDecoration(
+                  hintText: 'ابحث في الأذكار...', filled: true, fillColor: _dark.withValues(alpha: .08),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                style: const TextStyle(color: _dark, fontSize: 15),
+              ),
+            ),
+          ),
+          Expanded(
+            child: query.trim().isEmpty
+                ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('🔍', style: TextStyle(fontSize: 48)), SizedBox(height: 14), Text('اكتب للبحث في نصوص الأذكار', style: TextStyle(color: _sub, fontSize: 16))]))
+                : results.isEmpty
+                    ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('😔', style: TextStyle(fontSize: 48)), const SizedBox(height: 14), Text('لا توجد نتائج لـ «$query»', style: const TextStyle(color: _sub, fontSize: 15))]))
+                    : ListView(
+                        padding: const EdgeInsets.all(14),
+                        children: [
+                          Text('نتائج البحث: ${results.length}', style: TextStyle(color: _gold.withValues(alpha: .7), fontSize: 13), textAlign: TextAlign.end),
+                          for (final supp in results) ...[
+                            Padding(padding: const EdgeInsets.only(bottom: 4, left: 4), child: Text(contents.firstWhere((item) => item['id'] == supp['contentId'], orElse: () => {'title': ''})['title'].toString(), style: const TextStyle(color: _gold, fontSize: 12, fontWeight: FontWeight.bold))),
+                            Padding(padding: const EdgeInsets.only(bottom: 10), child: _zikrCard(supp)),
+                          ],
+                        ],
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }
