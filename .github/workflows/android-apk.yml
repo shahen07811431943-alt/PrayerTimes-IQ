@@ -2,7 +2,7 @@ name: Flutter Android APK Only
 
 on:
   push:
-    branches: [main]
+    branches: [main, ui-azkar-fidelity]
   workflow_dispatch:
 
 permissions:
