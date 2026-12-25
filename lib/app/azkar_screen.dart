@@ -98,41 +98,54 @@ class _AzkarState extends State<Azkar>{
  Widget _zikrCard(Map s){final parts=(s['parts'] as List).cast<Map<String,dynamic>>();final fav=favorites.contains(key(s));final hasMain=parts.any((p)=>p['type']=='main');return Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(16,14,16,10),decoration:BoxDecoration(color:_card.withValues(alpha:fav ? .85 : .60),borderRadius:BorderRadius.circular(14),border:Border.all(color:fav?_fav.withValues(alpha:.60):hasMain?_gold.withValues(alpha:.30):_dark.withValues(alpha:.09),width:fav?1.5:hasMain?1:.5)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[for(int i=0;i<parts.length;i++)..._part(parts[i],i,parts),const SizedBox(height:8),Divider(height:1,color:_gold.withValues(alpha:.12)),Align(alignment:Alignment.centerRight,child:IconButton(onPressed:()=>toggle(s),constraints:const BoxConstraints.tightFor(width:36,height:36),padding:EdgeInsets.zero,icon:Text(fav?'⭐':'☆',style:TextStyle(fontSize:20,color:fav?_fav:_faint))))]));}
  List<Widget> _part(Map p,int i,List<Map<String,dynamic>> all){final t=p['text'].toString().replaceAll('\r\n','\n').replaceAll('\r','\n').trim();switch(p['type']){case 'normal':return [Padding(padding:const EdgeInsets.only(bottom:6),child:Text(t,style:const TextStyle(color:_sub,fontSize:15,height:1.73),textAlign:TextAlign.justify))];case 'main':return [if(i>0&&all[i-1]['type']=='normal')Divider(color:_gold.withValues(alpha:.22),height:12),Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text(t,style:const TextStyle(color:_main,fontSize:20,fontWeight:FontWeight.bold,height:1.8),textAlign:TextAlign.justify))];case 'from':return [const SizedBox(height:6),Text(t,style:const TextStyle(color:_source,fontSize:13,fontWeight:FontWeight.w500),textAlign:TextAlign.end)];default:return [Text(t,style:const TextStyle(color:_dark))];}}
   Widget _search() {
+  Widget _search() {
     final q = query.toLowerCase();
     final results = query.trim().isEmpty ? <Map<String, dynamic>>[] : supps.where((s) {
       final title = contents.firstWhere((x) => x['id'] == s['contentId'], orElse: () => {'title': ''})['title'].toString();
       return (s['parts'] as List).any((p) => p['text'].toString().toLowerCase().contains(q)) || title.toLowerCase().contains(q);
     }).toList();
+
+    Widget resultBody;
+    if (query.trim().isEmpty) {
+      resultBody = const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('🔍', style: TextStyle(fontSize: 48)),
+        SizedBox(height: 14),
+        Text('اكتب للبحث في نصوص الأذكار', style: TextStyle(color: _sub, fontSize: 16)),
+      ]));
+    } else if (results.isEmpty) {
+      resultBody = Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('😔', style: TextStyle(fontSize: 48)),
+        const SizedBox(height: 14),
+        Text('لا توجد نتائج لـ «$query»', style: const TextStyle(color: _sub, fontSize: 15)),
+      ]));
+    } else {
+      resultBody = ListView(padding: const EdgeInsets.all(14), children: [
+        Text('نتائج البحث: ${results.length}', style: TextStyle(color: _gold.withValues(alpha: .7), fontSize: 13), textAlign: TextAlign.end),
+        for (final s in results) ...[
+          Padding(padding: const EdgeInsets.only(bottom: 4, left: 4),
+            child: Text(contents.firstWhere((x) => x['id'] == s['contentId'], orElse: () => {'title': ''})['title'].toString(),
+              style: const TextStyle(color: _gold, fontSize: 12, fontWeight: FontWeight.bold))),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: _zikrCard(s)),
+        ],
+      ]);
+    }
+
     return Container(color: _bg, child: Column(children: [
       bar('', back: () => setState(() { searching = false; query = ''; }),
         action: Expanded(child: TextField(
-          autofocus: true, textDirection: TextDirection.rtl,
+          autofocus: true,
+          textDirection: TextDirection.rtl,
           onChanged: (v) => setState(() => query = v),
-          decoration: InputDecoration(hintText: 'ابحث في الأذكار...', filled: true,
+          decoration: InputDecoration(
+            hintText: 'ابحث في الأذكار...',
+            filled: true,
             fillColor: _dark.withValues(alpha: .08),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
           style: const TextStyle(color: _dark, fontSize: 15),
         ))),
-      Expanded(child: query.trim().isEmpty
-        ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('🔍', style: TextStyle(fontSize: 48)), SizedBox(height: 14),
-            Text('اكتب للبحث في نصوص الأذكار', style: TextStyle(color: _sub, fontSize: 16)),
-          ]))
-        : results.isEmpty
-          ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('😔', style: TextStyle(fontSize: 48)), const SizedBox(height: 14),
-              Text('لا توجد نتائج لـ «$query»', style: const TextStyle(color: _sub, fontSize: 15)),
-            ]))
-          : ListView(padding: const EdgeInsets.all(14), children: [
-              Text('نتائج البحث: ${results.length}', style: TextStyle(color: _gold.withValues(alpha: .7), fontSize: 13), textAlign: TextAlign.end),
-              for (final s in results) ...[
-                Padding(padding: const EdgeInsets.only(bottom: 4, left: 4),
-                  child: Text(contents.firstWhere((x) => x['id'] == s['contentId'], orElse: () => {'title': ''})['title'].toString(),
-                    style: const TextStyle(color: _gold, fontSize: 12, fontWeight: FontWeight.bold))),
-                Padding(padding: const EdgeInsets.only(bottom: 10), child: _zikrCard(s)),
-              ],
-            ]),
+      Expanded(child: resultBody),
     ]));
   }
 }
