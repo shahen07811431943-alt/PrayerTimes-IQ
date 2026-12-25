@@ -112,7 +112,6 @@ class _MonthState extends State<Month>{
   const CardX(Text('الجدول المحلي الأصلي • الوقت بصيغة 24 ساعة',style:TextStyle(color:T.muted)))
  ]);
 }
-class Azkar extends StatefulWidget{const Azkar({super.key});@override State<Azkar> createState()=>_AzkarState();}
 class Qibla extends StatelessWidget {
   const Qibla({super.key});
   @override
