@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 // Ported from ScreenDesigns.kt (Jetpack Compose -> Flutter).
-// Layout, order of tabs, labels, colors and controls follow the original.
-// Real prayer times, countdowns, Qibla angle and dates are NOT hard-coded:
-// they show kEmptyTime until the real engine (see README) provides them.
+// Layout, tab order, labels, colors, values and controls follow the original.
+// WARNING: the prayer times, countdown, clock and dates below are the static
+// mock values from the original app. They are NOT real prayer times.
 
 class Ui {
   static const cream = Color(0xFFF5EDD8);
@@ -13,8 +13,6 @@ class Ui {
   static const green = Color(0xFF4CAF50);
   static const red = Color(0xFFB11E3A);
 }
-
-const String kEmptyTime = '—:—';
 
 enum MawaqitiTab { home, azkar, qibla, month, settings }
 
@@ -104,7 +102,14 @@ class _MawaqitiUiGalleryState extends State<MawaqitiUiGallery> {
 class HomeDesign extends StatelessWidget {
   const HomeDesign({super.key});
 
-  static const _prayers = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+  static const _prayers = [
+    ('الفجر', '٠٥:١٢ ص'),
+    ('الشروق', '٠٦:٣٧ ص'),
+    ('الظهر', '١٢:٠٤ م'),
+    ('العصر', '٠٣:١٨ م'),
+    ('المغرب', '٠٥:٤٦ م'),
+    ('العشاء', '٠٧:٠٥ م'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -120,9 +125,12 @@ class HomeDesign extends StatelessWidget {
               Text('✨', style: TextStyle(fontSize: 26)),
             ],
           ),
-          const Text('—', style: TextStyle(color: Ui.sub, fontSize: 16)),
           const Text(
-            kEmptyTime,
+            'الخميس، ١١ ديسمبر ٢٠٢٦',
+            style: TextStyle(color: Ui.sub, fontSize: 16),
+          ),
+          const Text(
+            '٠٥:٣٠:٤٥ م',
             style: TextStyle(color: Ui.dark, fontSize: 46, fontWeight: FontWeight.bold),
           ),
           const Text(
@@ -130,19 +138,19 @@ class HomeDesign extends StatelessWidget {
             style: TextStyle(color: Ui.sub, fontSize: 13),
           ),
           const Text(
-            kEmptyTime,
+            '٠١:٢٥:٣٠',
             style: TextStyle(color: Ui.gold, fontSize: 58, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 24),
           for (var i = 0; i < _prayers.length; i++)
-            _prayerRow(_prayers[i], highlighted: i == 4),
+            _prayerRow(_prayers[i].$1, _prayers[i].$2, highlighted: i == 4),
           const SizedBox(height: 18),
         ],
       ),
     );
   }
 
-  Widget _prayerRow(String name, {required bool highlighted}) {
+  Widget _prayerRow(String name, String time, {required bool highlighted}) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.all(14),
@@ -153,7 +161,7 @@ class HomeDesign extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(kEmptyTime, style: TextStyle(color: Ui.dark, fontSize: 20)),
+          Text(time, style: const TextStyle(color: Ui.dark, fontSize: 20)),
           Text(
             name,
             style: const TextStyle(color: Ui.dark, fontSize: 20, fontWeight: FontWeight.bold),
@@ -193,8 +201,6 @@ const List<(String, String)> kAzkarCategories = [
   ('الأحوال الجوية', '☁'),
 ];
 
-// Sample texts carried over from the original. They must be checked against
-// a documented source before release (see README).
 const List<String> kAzkarTexts = [
   'أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.',
   'اللهم بك أصبحنا وبك أمسينا، وبك نحيا وبك نموت وإليك النشور.',
@@ -545,9 +551,11 @@ class MonthDesign extends StatelessWidget {
             itemCount: 31,
             itemBuilder: (context, i) {
               final day = i + 1;
+              final highlighted = day == 11;
               return Column(
                 children: [
-                  Padding(
+                  Container(
+                    color: highlighted ? Ui.gold.withValues(alpha: .3) : Colors.transparent,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
@@ -556,14 +564,17 @@ class MonthDesign extends StatelessWidget {
                           child: Text(
                             '$day',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Ui.dark, fontSize: 12),
+                            style: TextStyle(
+                              color: highlighted ? Ui.gold : Ui.dark,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                         for (var k = 0; k < 6; k++)
                           const Expanded(
                             flex: 10,
                             child: Text(
-                              kEmptyTime,
+                              '—:—',
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Ui.sub, fontSize: 11),
                             ),
@@ -861,21 +872,41 @@ class _PrayerSettingsState extends State<PrayerSettings> {
                     '🔔 خيارات التنبيه',
                     style: TextStyle(color: Ui.gold, fontWeight: FontWeight.bold),
                   ),
-                  switchRow('تشغيل الأذان بالصوت', 'سيتم تشغيل صوت الأذان', _sound,
-                      (v) => setState(() => _sound = v)),
-                  switchRow('الاهتزاز', 'الهاتف سيهتز عند الأذان', _vibration,
-                      (v) => setState(() => _vibration = v)),
-                  switchRow('تنبيه بالهزاز فقط', 'بدون صوت — هزاز فقط', _vibrateOnly,
-                      (v) => setState(() => _vibrateOnly = v)),
-                  switchRow('الوضع الصامت التلقائي', 'تفعيل الصامت خلال الصلاة', _silent,
-                      (v) => setState(() => _silent = v)),
+                  switchRow(
+                    'تشغيل الأذان بالصوت',
+                    'سيتم تشغيل صوت الأذان',
+                    _sound,
+                    (v) => setState(() => _sound = v),
+                  ),
+                  switchRow(
+                    'الاهتزاز',
+                    'الهاتف سيهتز عند الأذان',
+                    _vibration,
+                    (v) => setState(() => _vibration = v),
+                  ),
+                  switchRow(
+                    'تنبيه بالهزاز فقط',
+                    'بدون صوت — هزاز فقط',
+                    _vibrateOnly,
+                    (v) => setState(() => _vibrateOnly = v),
+                  ),
+                  switchRow(
+                    'الوضع الصامت التلقائي',
+                    'تفعيل الصامت خلال الصلاة',
+                    _silent,
+                    (v) => setState(() => _silent = v),
+                  ),
                   if (isFajr) ...[
                     const Text(
                       'الأذان الأول قبل الفجر',
                       style: TextStyle(color: Ui.dark, fontWeight: FontWeight.bold),
                     ),
-                    switchRow('تفعيل الأذان الأول', 'تنبيه قبل موعد الفجر', _firstAdhan,
-                        (v) => setState(() => _firstAdhan = v)),
+                    switchRow(
+                      'تفعيل الأذان الأول',
+                      'تنبيه قبل موعد الفجر',
+                      _firstAdhan,
+                      (v) => setState(() => _firstAdhan = v),
+                    ),
                     Text(
                       'المدة قبل الأذان: ${_minutesBefore.toInt()} دقيقة',
                       style: const TextStyle(color: Ui.sub),
