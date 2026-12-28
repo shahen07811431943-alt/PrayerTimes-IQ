@@ -1,21 +1,22 @@
 # مواقيتي — نسخة Flutter
 
-هذا المستودع نسخة Flutter/Dart مترجمة من تطبيق **mawaqiti-prayer-times** (Kotlin / Jetpack Compose).
+نسخة Dart/Flutter ملفاً بملف من تطبيق **mawaqiti-prayer-times** (Kotlin / Jetpack Compose).
 
-## ما تمت ترجمته
-- `MainActivity.kt` → `lib/main.dart`
-- `ScreenDesigns.kt` (الشاشات الخمس: الرئيسية، الأذكار، القبلة، الشهر، الإعدادات) → `lib/screen_designs.dart`
-- `build.gradle.kts` (الاعتماديات) → `pubspec.yaml`
-- workflow البناء → `.github/workflows/android-build.yml` (يبني APK بـ Flutter)
-- اختبار أولي → `test/widget_test.dart`
+## خريطة الملفات
+- `.github/workflows/android-build.yml` ← الأصل بالمسار نفسه
+- `android/app/build.gradle.kts` ← `app/build.gradle.kts`
+- `android/app/src/main/AndroidManifest.xml` ← `app/src/main/AndroidManifest.xml`
+- `android/app/src/main/kotlin/com/mawaqiti/prayertimes/MainActivity.kt` ← غلاف Activity الذي يطلبه Flutter
+- `lib/main.dart` ← `MainActivity.kt` (واجهة Dart)
+- `lib/screen_designs.dart` ← `ScreenDesigns.kt`
+- `android/build.gradle.kts` ← `build.gradle.kts`
+- `android/gradle.properties` ← `gradle.properties`
+- `android/settings.gradle.kts` ← `settings.gradle.kts`
 
-## ما لم يُنقل كما هو عمداً
-- **المواقيت والعد التنازلي والتاريخ وزاوية القبلة**: الأصل كان قيماً ثابتة وهمية. هنا تظهر `—:—` حتى يُربط محرك حساب حقيقي موثق.
-- **نصوص الأذكار**: ثلاثة نصوص فقط كما في الأصل، ويجب توثيق مصدرها وتدقيقها قبل النشر.
+## تحذير مهم
+الأوقات الظاهرة في الشاشة الرئيسية وتبويب الشهر وعدّ الوقت المتبقي **قيم ثابتة وتجريبية من التصميم الأصلي وليست مواقيت صلاة حقيقية**. لا تعتمد عليها.
 
-## ما لم يُترجم بعد
-- مجلد `android/` (AndroidManifest وإعدادات Gradle الأصلية): يُنشأ بأمر `flutter create --platforms=android .` محلياً، لأن هذا المستودع لا يحتويه. بدونه لن ينجح `flutter build apk`.
-- الأزرار (حفظ الإعدادات، تحديد الموقع، معاينة الأذان) ما زالت بلا وظيفة، كما في الأصل.
-- لا توجد أي ميزة فعلية بعد: لا حساب مواقيت، لا أذان، لا قاعدة بيانات.
-
-لم يتم تشغيل `flutter analyze` أو `flutter test` بعد.
+## ما لم يُشغَّل بعد
+- لم يُشغَّل `flutter analyze` ولا `flutter test` ولا بناء APK.
+- ملفات `gradlew` و`gradle-wrapper.properties` و`local.properties` غير موجودة في المستودع، وتُنشأ محلياً بأمر `flutter create --platforms=android .`، ثم يُعاد نسخ الملفات أعلاه فوقها.
+- الأزرار (حفظ الإعدادات، تحديد الموقع، معاينة الأذان، إيقاف) بلا وظيفة كما في الأصل.
